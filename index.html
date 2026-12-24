@@ -5,35 +5,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مركز التكامل التقني</title>
 <style>
-*{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box;font-family:"Sakkal Majalla",Tahoma,Arial,sans-serif;font-size:18px}
 body{margin:0;background:#eef2f7;color:#16324f}
-button{background:#d8232a;color:#fff;border:0;padding:10px 18px;border-radius:8px;cursor:pointer;font-weight:bold}
-button.blue{background:#0b3d91}button.gray{background:#64748b}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:4px 0 12px}
-label{font-weight:bold;font-size:14px}
+h1{font-size:30px}h2{font-size:26px}h3{font-size:22px}
+button{background:#d8232a;color:#fff;border:0;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
+button.blue{background:#0b3d91}button.gray{background:#64748b}button.green{background:#15803d}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin:2px 0 10px}
+label{font-weight:bold}
 #login{max-width:420px;margin:8vh auto;background:#fff;padding:30px;border-radius:16px;box-shadow:0 10px 30px #0002;text-align:center}
 .gear{font-size:64px;color:#d8232a;line-height:1}
 #app{display:none}
 aside{position:fixed;right:0;top:0;bottom:0;width:250px;background:#082f6b;color:#fff;padding:20px;overflow:auto}
-aside h2{margin:5px 0;font-size:22px}aside small{opacity:.8}
-aside a{display:block;color:#fff;padding:11px;border-radius:8px;cursor:pointer}
+aside h2{margin:5px 0}aside small{opacity:.8}
+aside a{display:block;color:#fff;padding:9px;border-radius:8px;cursor:pointer}
 aside a:hover,aside a.on{background:#d8232a}
-aside .sub{padding-right:28px;font-size:14px}
+aside .sub{padding-right:28px}
 main{margin-right:250px;padding:24px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.card,.box{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 14px #0001}
+.card,.box{background:#fff;border-radius:14px;padding:18px;box-shadow:0 4px 14px #0001;margin-bottom:16px}
 .card b{font-size:28px;color:#0b3d91}.card span{display:block;color:#64748b}
+.bigicons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.bigicons button{padding:26px;font-size:22px;border-radius:16px}
 table{width:100%;border-collapse:collapse;background:#fff}
-th,td{padding:11px;border-bottom:1px solid #e2e8f0;text-align:right}
+th,td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:right}
 th{background:#0b3d91;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.badge{background:#fef3c7;padding:4px 10px;border-radius:20px}.ok{background:#dcfce7}
+.badge{background:#fef3c7;padding:3px 10px;border-radius:20px}.ok{background:#dcfce7}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 #modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center}
 #modal>div{background:#fff;width:min(560px,92vw);border-radius:16px;padding:26px;text-align:center}
-#saved{color:#86efac;font-size:13px}
-@media(max-width:800px){aside{width:190px}main{margin-right:190px}.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
-@media print{aside,main,#login{display:none!important}#print{display:block!important}}
-#print{display:none;padding:30px}
+#saved{color:#86efac}
+@media(max-width:800px){aside{width:190px}main{margin-right:190px}.cards,.bigicons{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+@media print{aside,main,#login,#modal{display:none!important}#print{display:block!important}.page{page-break-after:always}}
+#print{display:none}
 </style>
 </head>
 <body>
@@ -51,18 +55,19 @@ th{background:#0b3d91;color:#fff}
 <aside>
 <div class="gear">⚙</div><h2>مركز التكامل التقني</h2><small>Technical Integration Center</small>
 <p id="who"></p><p id="saved">متصل بقاعدة البيانات</p>
-<a onclick="show('dash',this)" class="on">كروت الصيانة</a>
-<a onclick="show('contracts',this)">عقود الاتفاق</a>
-<a onclick="show('employees',this)">الموظفين</a>
-<a onclick="show('timesheet',this)">التايم شيت</a>
-<a onclick="show('payroll',this)">مسير الرواتب</a>
-<a onclick="show('warranties',this)">شهادات الضمان</a>
-<a>الأرشيف</a>
+<a onclick="show('dash',this)" class="on">🏠 الرئيسية / كروت الصيانة</a>
+<a onclick="show('contracts',this)">📄 عقود الاتفاق</a>
+<a onclick="show('receipts',this)">🧾 سندات القبض</a>
+<a onclick="show('employees',this)">👥 الموظفين</a>
+<a onclick="show('timesheet',this)">🕐 التايم شيت</a>
+<a onclick="show('payroll',this)">💰 مسير الرواتب</a>
+<a onclick="show('warranties',this)">🛡️ شهادات الضمان</a>
+<a>🗄️ الأرشيف</a>
 <a class="sub" onclick="show('arcContracts',this)">عقود الاتفاق المنتهية</a>
 <a class="sub" onclick="show('arcWarranties',this)">شهادات الضمان المسلمة للعملاء</a>
 <a class="sub" onclick="show('arcPayroll',this)">مسيرات الرواتب القديمة</a>
-<a onclick="show('settings',this)">الإعدادات</a>
-<a onclick="location.reload()">تسجيل خروج</a>
+<a onclick="show('settings',this)">⚙️ الإعدادات</a>
+<a onclick="location.reload()">🚪 تسجيل خروج</a>
 </aside>
 <main id="main"></main>
 </div>
@@ -74,24 +79,50 @@ th{background:#0b3d91;color:#fff}
 const SB_URL="https://flnvxtsntukendnmmozn.supabase.co";
 const SB_KEY="sb_publishable_kLISfXCt8zbW1s9QeqEcFw_HPfclavc";
 const users={"عصمت":"1984","أحمد عسل":"1985","محمود حمودة":"1980"};
+const payMethods=["نقدا","تحويل على حساب المؤسسة","تحويل أبو مويد","شبكة"];
+const receivers=["أحمد عسل","محمود حمودة"];
+const contractTerms=[
+"أتعهد بعدم الوقوف على صيانة المركبة لسلامتي ولعدم تشتيت الفني أثناء العمل",
+"أوافق أنا صاحب المركبة أو المفوض عن قيادة الفني للسيارة في الطريق العام لتجربتها وخارج المركز",
+"أفوض المركز بشراء أي قطعة يراها ضرورية وألتزم بسدادها عند إحضار الفاتورة",
+"الضمان يشمل في حالة تغيير المحرك نقص الزيت والدخان والتهريب والحرارة",
+"الضمان يشمل في حالة تغيير القير النتعات والتهريبات ولا يشمل عصا التحكم",
+"الضمان لا يشمل الحرارة عند وجود خلل في الردياتير أو منظومة التبريد",
+"الضمان لا يشمل عند التوضيب بقطع غيار غير أصلية أو خرط أو مسح لدى المخرطة",
+"الضمان لا يشمل السطحة في حال العطل لأي سبب",
+"الضمان لا يشمل الأعطال الكهربائية والكمبيوتر وأعمال التكييف",
+"في حالة تغيير محرك أو جير المركز غير مسؤول عن أي عطل في القير أو الكمبروسر أو الدينامو أو سلف أو أي قطع أخرى",
+"الضمان لا يشمل سوء الاستخدام وكسر المحرك",
+"في حالة إعادة المحرك أو القير لأي سبب أو إهمال مركبة لأكثر من 30 يوم يتم خصم 25% من قيمة الاتفاق أو مبلغ 3000 ريال بحد أقصى أيهما أقل",
+"في حالة إعادة المحرك أو القير لأي سبب أو إهمال المركبة لأكثر من 30 يوم سيتم إعادة قطع المركبة على الوضع الذي جاءت به",
+"في حالة طلب العميل بداية الأمر فك المحرك القديم إلى أجزاء لفحصه لدى المخرطة والتقييم بعد ذلك فإنه يتم إعادة جميع أجزاء المحرك بدون تركيب ووضعها داخل المركبة",
+"الضمان لا يجدد في حالة الاستبدال ويكتفي بتعويض الوقت المستغرق في الاستبدال بالمركز",
+"أتعهد بعدم ترك مركبتي في المركز لأكثر من 30 يوم بعد تنفيذ الصيانة وعدم التوصل لاتفاق"];
+const warrantyTerms=[
+"بعض الشروط تخص المحركات وأخرى تخص القيرات حسب الصنف المسجل في شهادة الضمان",
+"المحل غير مسؤول عن أجرة فك القطعة المباعة إذا حدث لها خلل وتم التركيب في ورشة أخرى",
+"الضمان شامل نقص الزيت والدخان والتهريبات والحرارة",
+"يجب تغيير زيت وفلتر الماكينة بعد 1000 كم من تاريخ خروج السيارة من المحل",
+"الضمان لا يشمل الكسر، الضمان لا يشمل الحرارة عند وجود رديتر صيني",
+"الضمان لا يشمل الأعطال الكهربائية أو أعطال المكيف بعد التركيب",
+"المحل له حق التصرف في الرجيع بعد شهر من تاريخ التسليم",
+"الضمان لا يشمل أجرة السطحة في حال التعطل لأي سبب",
+"لا يحق للعميل مراجعة الورشة بعد انتهاء فترة الضمان",
+"يجب غسيل الردياتير بعد تركيب الماكينة",
+"الضمان لا يشمل سوء الاستخدام",
+"الضمان لا يجدد ولا يمدد"];
 
-let db={
-contracts:[{id:1001,customer:"عميل تجريبي",phone:"05xxxxxxxx",car:"تويوتا كامري",model:"2020",plate:"أ ب ج 1234",work:"استبدال محرك",total:8500,paid:5000,status:"تحت الإصلاح",warrantyDays:30}],
-warranties:[],archivedContracts:[],archivedWarranties:[],archivedPayrolls:[],
-employees:[
-{name:"فني محركات",base:4500,allow:500,days:26,otHours:10,otRate:25,deduct:0,advanceBalance:2000,advanceManual:0},
-{name:"فني جيربوكس",base:4200,allow:400,days:25,otHours:6,otRate:25,deduct:150,advanceBalance:1000,advanceManual:0},
-{name:"كهربائي سيارات",base:3800,allow:300,days:26,otHours:0,otRate:22,deduct:0,advanceBalance:0,advanceManual:0}],
-terms:"الضمان يشمل نقص الزيت والدخان والحرارة في حالة تغيير المحرك، ولا يشمل سوء الاستخدام أو الأعطال الكهربائية أو خلل منظومة التبريد."
-};
-let page="dash",saveTimer=null;
+let db={contracts:[],receipts:[],warranties:[],archivedContracts:[],archivedWarranties:[],archivedPayrolls:[],employees:[],terms:""};
+let page="dash",saveTimer=null,editContract=-1,editReceipt=-1;
 
 async function loadData(){
  try{
   let r=await fetch(SB_URL+"/rest/v1/tic_data?id=eq.1&select=data",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
   let rows=await r.json();
-  if(rows.length&&rows[0].data&&rows[0].data.contracts)db=rows[0].data;
+  if(rows.length&&rows[0].data&&rows[0].data.contracts)db=Object.assign(db,rows[0].data);
  }catch(e){}
+ if(!db.receipts)db.receipts=[];
+ db.contracts.forEach(c=>{if(!c.expenses)c.expenses=[]});
 }
 function save(){
  document.getElementById("saved").textContent="جاري الحفظ...";
@@ -100,12 +131,14 @@ function save(){
   try{
    await fetch(SB_URL+"/rest/v1/tic_data?id=eq.1",{method:"PATCH",
    headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
-   body:JSON.stringify({data:db,updated_at:new Date().toISOString()})});
+   body:JSON.stringify({data:db,[STRIPPED] Date().toISOString()})});
    document.getElementById("saved").textContent="اتحفظ على النت ✔ "+new Date().toLocaleTimeString("ar-EG");
   }catch(e){document.getElementById("saved").textContent="الحفظ فشل، راجع النت"}
  },600);
 }
 const money=n=>Number(n||0).toLocaleString("en-US")+" ر.س";
+const loadedTotal=c=>(c.expenses||[]).reduce((s,e)=>s+(+e.amount||0),0);
+const opts=(list,val)=>list.map(x=>`<option ${x==val?"selected":""}>${x}</option>`).join("");
 
 async function login(){
  if(users[u.value.trim()]===p.value){
@@ -122,82 +155,190 @@ function render(){
  let m=document.getElementById("main");
  if(page=="dash"){
   let rem=db.contracts.reduce((s,c)=>s+(c.total-c.paid),0);
-  m.innerHTML=`<h1>كروت الصيانة</h1><div class="cards">
+  m.innerHTML=`<h1>مركز التكامل التقني</h1>
+  <div class="bigicons">
+  <button class="blue" onclick="editContract=-1;show('contracts')">📄<br>عقد اتفاق جديد</button>
+  <button class="green" onclick="show('employees')">👤<br>موظف جديد</button>
+  <button onclick="show('warranties')">🛡️<br>شهادة ضمان جديدة</button>
+  </div>
+  <div class="cards">
   <div class="card"><b>${db.contracts.filter(c=>c.status=="تحت الإصلاح").length}</b><span>سيارات تحت الإصلاح</span></div>
   <div class="card"><b>${db.contracts.filter(c=>c.status=="جاهزة للتسليم").length}</b><span>جاهزة للتسليم</span></div>
   <div class="card"><b>${db.contracts.filter(c=>c.status=="بانتظار قطع").length}</b><span>بانتظار قطع</span></div>
-  <div class="card"><b>${money(rem)}</b><span>المتبقي من العملاء</span></div></div><br>${contractTable(db.contracts)}`;
+  <div class="card"><b>${money(rem)}</b><span>المتبقي من العملاء</span></div></div>
+  <h2>كروت صيانة السيارات</h2>
+  ${db.contracts.map((c,i)=>`<div class="box"><b>كرت صيانة: ${c.car} ${c.model}</b> - ${c.customer} - ${c.plate}
+  <span class="badge">${c.status}</span>
+  <p>المصروفات المحملة على العميل: <b>${money(loadedTotal(c))}</b></p>
+  ${(c.expenses||[]).map(e=>`<div>- ${e.desc}: ${money(e.amount)}</div>`).join("")}
+  <div class="grid"><div><label>بيان مصروف محمل على العميل</label><input id="expDesc${i}"></div>
+  <div><label>المبلغ</label><input id="expAmt${i}" type="number"></div></div>
+  <button class="blue" onclick="addExpense(${i})">➕ إضافة المصروف لكرت الصيانة</button></div>`).join("")||"<div class=box>لا يوجد سيارات</div>"}`;
  }
- if(page=="contracts"){
-  m.innerHTML=`<h1>عقود الاتفاق</h1><div class="box"><h3>عقد جديد</h3><div class="grid">
-  <div><label>اسم العميل</label><input id="cName"><label>رقم الجوال</label><input id="cPhone"><label>السيارة</label><input id="cCar"><label>الموديل</label><input id="cModel"></div>
-  <div><label>رقم اللوحة</label><input id="cPlate"><label>بيان الاتفاق</label><input id="cWork"><label>قيمة الاتفاق</label><input id="cTotal" type="number" oninput="calcRem()"><label>المدفوع</label><input id="cPaid" type="number" oninput="calcRem()"></div></div>
-  <label>المتبقي</label><input id="cRem" readonly>
-  <label>مدة الضمان بالأيام</label><input id="cDays" type="number" value="30">
-  <button onclick="addContract()">حفظ العقد</button></div><br>${contractTable(db.contracts)}`;
+ if(page=="contracts")renderContracts();
+ if(page=="receipts")renderReceipts();
+ if(page=="employees"){
+  m.innerHTML=`<h1>الموظفين</h1><div class="box"><h3>👤 موظف جديد</h3><div class="grid">
+  <div><label>الاسم</label><input id="eName"><label>الراتب الأساسي</label><input id="eBase" type="number"></div>
+  <div><label>البدلات</label><input id="eAllow" type="number"><label>سعر ساعة الأوفرتايم</label><input id="eRate" type="number"></div></div>
+  <div class="btns"><button class="green" onclick="addEmployee()">💾 حفظ</button></div></div>${empTable(false)}`;
  }
- if(page=="employees")m.innerHTML=`<h1>الموظفين</h1>${empTable(false)}`;
- if(page=="timesheet")m.innerHTML=`<h1>التايم شيت</h1><p>عدل أيام الحضور وساعات الأوفرتايم، والمسير هيتجهز لوحده.</p>${empTable(true)}<br><button class="blue" onclick="show('payroll')">عرض مسير الرواتب</button>`;
+ if(page=="timesheet")m.innerHTML=`<h1>التايم شيت</h1>${empTable(true)}<br><button class="blue" onclick="show('payroll')">عرض مسير الرواتب</button>`;
  if(page=="payroll")renderPayroll();
- if(page=="warranties")m.innerHTML=`<h1>شهادات الضمان</h1><p>الإصدار بيتم تلقائيا عند تسليم السيارة للعميل.</p>${warrantyTable(db.warranties)}`;
+ if(page=="warranties"){
+  m.innerHTML=`<h1>شهادات الضمان</h1><div class="box"><h3>🛡️ شهادة ضمان جديدة</h3><div class="grid">
+  <div><label>اسم العميل</label><input id="wName"><label>جوال</label><input id="wPhone"><label>البيان</label><input id="wItem"></div>
+  <div><label>الكمية</label><input id="wQty" type="number" value="1"><label>مدة الضمان</label><input id="wDur" value="ضمان شهر"><label>ملاحظة</label><input id="wNote"></div></div>
+  <div class="btns"><button class="green" onclick="addWarranty()">💾 حفظ</button></div></div>${warrantyTable(db.warranties)}`;
+ }
  if(page=="arcContracts")m.innerHTML=`<h1>الأرشيف: عقود الاتفاق المنتهية</h1>${contractTable(db.archivedContracts,true)}`;
  if(page=="arcWarranties")m.innerHTML=`<h1>الأرشيف: شهادات الضمان المسلمة للعملاء</h1>${warrantyTable(db.archivedWarranties)}`;
- if(page=="arcPayroll")m.innerHTML=`<h1>الأرشيف: مسيرات الرواتب القديمة</h1>`+(db.archivedPayrolls.map(x=>`<div class="box"><b>${x.month}</b> - الإجمالي: ${money(x.total)} - اعتمد بتاريخ ${x.date}</div><br>`).join("")||"<p>لا يوجد مسيرات قديمة</p>");
- if(page=="settings")m.innerHTML=`<h1>الإعدادات</h1><div class="box"><label>شروط الضمان</label><textarea id="terms" rows="6">${db.terms}</textarea><button onclick="db.terms=terms.value;save();alert('اتحفظت على النت')">حفظ</button></div>`;
+ if(page=="arcPayroll")m.innerHTML=`<h1>الأرشيف: مسيرات الرواتب القديمة</h1>`+(db.archivedPayrolls.map(x=>`<div class="box"><b>${x.month}</b> - الإجمالي: ${money(x.total)} - اعتمد بتاريخ ${x.date}</div>`).join("")||"<p>لا يوجد مسيرات قديمة</p>");
+ if(page=="settings")m.innerHTML=`<h1>الإعدادات</h1><div class="box"><p>شروط عقد الاتفاق وشهادة الضمان ثابتة في الطباعة حسب النماذج المعتمدة.</p></div>`;
+}
+function addExpense(i){
+ let d=document.getElementById("expDesc"+i).value,a=+document.getElementById("expAmt"+i).value||0;
+ if(!d||!a)return alert("اكتب بيان المصروف والمبلغ");
+ db.contracts[i].expenses.push({desc:d,amount:a});save();render();
+}
+function renderContracts(){
+ let c=editContract>=0?db.contracts[editContract]:{customer:"",phone:"",car:"",model:"",plate:"",work:"",total:"",paid:"",receiver:receivers[0],payMethod:payMethods[0],warrantyDays:30,expenses:[]};
+ main.innerHTML=`<h1>عقود الاتفاق</h1>
+ <div class="box"><h3>📄 ${editContract>=0?"تعديل عقد اتفاق رقم "+c.id:"عقد اتفاق جديد"}</h3><div class="grid">
+ <div><label>اسم العميل</label><input id="cName" value="${c.customer}"><label>رقم الجوال</label><input id="cPhone" value="${c.phone}">
+ <label>السيارة</label><input id="cCar" value="${c.car}"><label>الموديل</label><input id="cModel" value="${c.model}">
+ <label>رقم اللوحة</label><input id="cPlate" value="${c.plate}"><label>بيان الاتفاق</label><input id="cWork" value="${c.work}"></div>
+ <div><label>قيمة الاتفاق</label><input id="cTotal" type="number" value="${c.total}" oninput="calcRem()">
+ <label>المدفوع</label><input id="cPaid" type="number" value="${c.paid}" oninput="calcRem()">
+ <label>المتبقي</label><input id="cRem" readonly value="${(+c.total||0)-(+c.paid||0)}">
+ <label>المصاريف المحملة والمتبقية على العميل</label><input readonly value="${money(loadedTotal(c))}">
+ <label>المستلم</label><select id="cReceiver">${opts(receivers,c.receiver)}</select>
+ <label>طريقة الدفع</label><select id="cPay">${opts(payMethods,c.payMethod)}</select>
+ <label>مدة الضمان بالأيام</label><input id="cDays" type="number" value="${c.warrantyDays}"></div></div>
+ <div class="btns"><button class="green" onclick="saveContract()">💾 حفظ</button>
+ <button class="gray" onclick="editContract=-1;render()">✏️ تعديل / جديد</button></div></div>
+ ${db.contracts.map((x,i)=>`<div class="box"><b>عقد اتفاق رقم ${x.id}</b> - ${x.customer} - ${x.car} ${x.model} - ${x.plate}<br>
+ المستلم: ${x.receiver||""} | طريقة الدفع: ${x.payMethod||""} | المتبقي: ${money(x.total-x.paid)} | المصاريف المحملة على العميل: ${money(loadedTotal(x))}
+ <br>الحالة: <select style="width:auto" onchange="changeStatus(${i},this.value)">${opts(["تحت الإصلاح","بانتظار قطع","جاهزة للتسليم","مسلمة للعميل"],x.status)}</select>
+ <div class="btns"><button class="green" onclick="save()">💾 حفظ</button>
+ <button class="blue" onclick="editContract=${i};render();window.scrollTo(0,0)">✏️ تعديل</button>
+ <button onclick="printContract(${i})">🖨️ طباعة</button>
+ <button class="gray" onclick="if(confirm('حذف العقد؟')){db.contracts.splice(${i},1);save();render()}">🗑️ حذف</button></div></div>`).join("")}`;
 }
 function calcRem(){cRem.value=(+cTotal.value||0)-(+cPaid.value||0)}
-function addContract(){
- db.contracts.push({id:1000+db.contracts.length+db.archivedContracts.length+1,customer:cName.value,phone:cPhone.value,car:cCar.value,model:cModel.value,plate:cPlate.value,work:cWork.value,total:+cTotal.value||0,paid:+cPaid.value||0,status:"تحت الإصلاح",warrantyDays:+cDays.value||30});
- save();render();
+function saveContract(){
+ let data={customer:cName.value,phone:cPhone.value,car:cCar.value,model:cModel.value,plate:cPlate.value,work:cWork.value,
+ total:+cTotal.value||0,paid:+cPaid.value||0,receiver:cReceiver.value,payMethod:cPay.value,warrantyDays:+cDays.value||30};
+ if(editContract>=0)Object.assign(db.contracts[editContract],data);
+ else db.contracts.push(Object.assign({id:1000+db.contracts.length+db.archivedContracts.length+1,status:"تحت الإصلاح",expenses:[]},data));
+ editContract=-1;save();render();
 }
-function contractTable(list,arc=false){
+function contractTable(list,arc){
  if(!list.length)return "<div class=box>لا يوجد بيانات</div>";
- return `<table><tr><th>رقم العقد</th><th>العميل</th><th>السيارة</th><th>اللوحة</th><th>الحالة</th><th>المتبقي</th><th>إجراء</th></tr>`+
- list.map((c,i)=>`<tr><td>${c.id}</td><td>${c.customer}</td><td>${c.car} ${c.model}</td><td>${c.plate}</td>
- <td><span class="badge ${c.status=="مسلمة للعميل"?"ok":""}">${c.status}</span></td><td>${money(c.total-c.paid)}</td>
- <td>${arc?"":`<select onchange="changeStatus(${i},this.value)">${["تحت الإصلاح","بانتظار قطع","جاهزة للتسليم","مسلمة للعميل"].map(s=>`<option ${s==c.status?"selected":""}>${s}</option>`).join("")}</select>
- <button class="gray" onclick="if(confirm('حذف العقد؟')){db.contracts.splice(${i},1);save();render()}">حذف</button>`}</td></tr>`).join("")+"</table>";
+ return `<table><tr><th>رقم العقد</th><th>العميل</th><th>السيارة</th><th>اللوحة</th><th>الحالة</th><th>المتبقي</th></tr>`+
+ list.map(c=>`<tr><td>${c.id}</td><td>${c.customer}</td><td>${c.car} ${c.model}</td><td>${c.plate}</td><td>${c.status}</td><td>${money(c.total-c.paid)}</td></tr>`).join("")+"</table>";
+}
+function printContract(i){
+ let c=db.contracts[i]||db.archivedContracts[i];
+ let termsHtml=`<table style="border:1px solid #000"><tr><th colspan="2" style="background:#ddd;color:#000">الشروط والأحكام</th></tr>`;
+ for(let k=0;k<contractTerms.length;k+=2)termsHtml+=`<tr><td style="border:1px solid #000;font-size:14px">${contractTerms[k]}</td><td style="border:1px solid #000;font-size:14px">${contractTerms[k+1]||""}</td></tr>`;
+ termsHtml+="</table>";
+ let copy=title=>`<div class="page" style="padding:20px">
+ <div style="text-align:center"><div style="font-size:45px;color:#d8232a">⚙</div>
+ <h2>مركز التكامل التقني الحديثة</h2><h3>عقد اتفاق رقم ${c.id} - ${title}</h3></div>
+ <p>اسم العميل: <b>${c.customer}</b> | الجوال: <b>${c.phone}</b> | السيارة: <b>${c.car} ${c.model}</b> | اللوحة: <b>${c.plate}</b></p>
+ <p>بيان الاتفاق: <b>${c.work}</b></p>
+ <p>قيمة الاتفاق: <b>${money(c.total)}</b> | المدفوع: <b>${money(c.paid)}</b> | المتبقي: <b>${money(c.total-c.paid)}</b></p>
+ <p>المصاريف المحملة والمتبقية على العميل: <b>${money(loadedTotal(c))}</b></p>
+ <p>المستلم: <b>${c.receiver||""}</b> | طريقة الدفع: <b>${c.payMethod||""}</b></p>
+ ${termsHtml}<br>
+ <p>توقيع العميل: ........................ &nbsp;&nbsp; توقيع المستلم: ........................ &nbsp;&nbsp; ختم المركز: ........................</p></div>`;
+ document.getElementById("print").innerHTML=copy("نسخة للعميل")+copy("نسخة للمركز");
+ window.print();
+}
+function renderReceipts(){
+ let r=editReceipt>=0?db.receipts[editReceipt]:{customer:"",amount:"",payMethod:payMethods[0],receiver:receivers[0],notes:""};
+ main.innerHTML=`<h1>سندات القبض</h1>
+ <div class="box"><h3>🧾 ${editReceipt>=0?"تعديل سند قبض رقم "+r.id:"سند قبض جديد"}</h3><div class="grid">
+ <div><label>اسم العميل</label><input id="rName" value="${r.customer}"><label>المبلغ</label><input id="rAmt" type="number" value="${r.amount}"></div>
+ <div><label>طريقة الدفع</label><select id="rPay">${opts(payMethods,r.payMethod)}</select>
+ <label>المستلم</label><select id="rReceiver">${opts(receivers,r.receiver)}</select>
+ <label>بيان / ملاحظة</label><input id="rNotes" value="${r.notes}"></div></div>
+ <div class="btns"><button class="green" onclick="saveReceipt()">💾 حفظ</button>
+ <button class="gray" onclick="editReceipt=-1;render()">✏️ تعديل / جديد</button></div></div>
+ ${db.receipts.map((x,i)=>`<div class="box"><b>سند قبض رقم ${x.id}</b> - ${x.customer} - ${money(x.amount)} - ${x.payMethod} - المستلم: ${x.receiver}
+ <div class="btns"><button class="green" onclick="save()">💾 حفظ</button>
+ <button class="blue" onclick="editReceipt=${i};render();window.scrollTo(0,0)">✏️ تعديل</button>
+ <button onclick="printReceipt(${i})">🖨️ طباعة</button>
+ <button class="gray" onclick="if(confirm('حذف السند؟')){db.receipts.splice(${i},1);save();render()}">🗑️ حذف</button></div></div>`).join("")}`;
+}
+function saveReceipt(){
+ let data={customer:rName.value,amount:+rAmt.value||0,payMethod:rPay.value,receiver:rReceiver.value,notes:rNotes.value,date:new Date().toLocaleDateString("ar-EG")};
+ if(editReceipt>=0)Object.assign(db.receipts[editReceipt],data);
+ else db.receipts.push(Object.assign({id:db.receipts.length+1},data));
+ editReceipt=-1;save();render();
+}
+function printReceipt(i){
+ let r=db.receipts[i];
+ document.getElementById("print").innerHTML=`<div style="padding:30px;text-align:center">
+ <div style="font-size:45px;color:#d8232a">⚙</div><h2>مركز التكامل التقني الحديثة</h2><h3>سند قبض رقم ${r.id}</h3></div>
+ <div style="padding:0 30px"><p>استلمنا من العميل: <b>${r.customer}</b></p>
+ <p>مبلغ وقدره: <b>${money(r.amount)}</b></p><p>طريقة الدفع: <b>${r.payMethod}</b></p>
+ <p>بيان: <b>${r.notes}</b></p><p>التاريخ: <b>${r.date}</b></p><br>
+ <p>المستلم: <b>${r.receiver}</b> &nbsp;&nbsp; التوقيع: ........................</p></div>`;
+ window.print();
 }
 function changeStatus(i,status){
  let c=db.contracts[i];c.status=status;
  if(status=="مسلمة للعميل"&&!db.warranties.find(w=>w.contractId==c.id)){
-  let start=new Date(),end=new Date(Date.now()+c.warrantyDays*864e5);
-  let w={id:"W-"+c.id,contractId:c.id,customer:c.customer,car:c.car+" "+c.model,plate:c.plate,work:c.work,start:start.toLocaleDateString("ar-EG"),end:end.toLocaleDateString("ar-EG"),days:c.warrantyDays};
+  let w={id:"W-"+c.id,contractId:c.id,customer:c.customer,phone:c.phone,item:c.work,qty:1,duration:"ضمان "+c.warrantyDays+" يوم",note:"",start:new Date().toISOString()};
   db.warranties.push(w);db.archivedContracts.push(c);db.contracts.splice(i,1);save();
   modal.style.display="flex";
   modalBox.innerHTML=`<h2 style="color:#15803d">✔ تم تسليم السيارة للعميل</h2><p>تم إصدار شهادة الضمان تلقائيا وهي جاهزة للطباعة</p>
-  <p><b>${w.customer}</b> - ${w.car} - ${w.plate}<br>مدة الضمان: ${w.days} يوم<br>من ${w.start} إلى ${w.end}</p>
-  <button onclick="printWarranty('${w.id}')">طباعة شهادة الضمان</button>
+  <button onclick="printWarranty('${w.id}')">🖨️ طباعة شهادة الضمان</button>
   <button class="gray" onclick="modal.style.display='none';render()">لاحقا</button>`;
   return;
  }
  save();render();
 }
+function addWarranty(){
+ db.warranties.push({id:"W-"+Date.now(),customer:wName.value,phone:wPhone.value,item:wItem.value,qty:+wQty.value||1,duration:wDur.value,note:wNote.value,start:new Date().toISOString()});
+ save();render();
+}
 function warrantyTable(list){
  if(!list.length)return "<div class=box>لا يوجد شهادات ضمان</div>";
- return `<table><tr><th>رقم الشهادة</th><th>العميل</th><th>السيارة</th><th>اللوحة</th><th>الضمان</th><th>إجراء</th></tr>`+
- list.map(w=>`<tr><td>${w.id}</td><td>${w.customer}</td><td>${w.car}</td><td>${w.plate}</td><td>${w.days} يوم<br>${w.start} - ${w.end}</td>
- <td><button class="blue" onclick="printWarranty('${w.id}')">طباعة</button></td></tr>`).join("")+"</table>";
+ return `<table><tr><th>رقم الشهادة</th><th>العميل</th><th>البيان</th><th>مدة الضمان</th><th>إجراء</th></tr>`+
+ list.map(w=>`<tr><td>${w.id}</td><td>${w.customer}</td><td>${w.item||w.work||""}</td><td>${w.duration||((w.days||"")+" يوم")}</td>
+ <td><button class="blue" onclick="printWarranty('${w.id}')">🖨️ طباعة</button></td></tr>`).join("")+"</table>";
 }
 function printWarranty(id){
  let w=[...db.warranties,...db.archivedWarranties].find(x=>x.id==id);
- document.getElementById("print").innerHTML=`<div style="text-align:center"><div style="font-size:55px;color:#d8232a">⚙</div>
- <h1>التكامل التقني الحديثة</h1><h2>مركز التكامل التقني</h2><h3>شهادة ضمان ${w.id}</h3></div>
- <p>اسم العميل: <b>${w.customer}</b></p><p>السيارة: <b>${w.car}</b> - رقم اللوحة: <b>${w.plate}</b></p>
- <p>بيان العمل: <b>${w.work}</b></p><p>مدة الضمان: <b>${w.days} يوم</b> من ${w.start} إلى ${w.end}</p>
- <h3>شروط الضمان</h3><p>${db.terms}</p><br><br>
- <p>توقيع العميل بالاستلام والموافقة على شروط الضمان: ........................</p>
- <p>الاسم: ........................ &nbsp;&nbsp; التاريخ: ........................</p>
- <p>توقيع وختم مركز التكامل التقني: ........................</p>`;
+ let d=w.start?new Date(w.start):new Date();
+ let hijri=new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(d);
+ document.getElementById("print").innerHTML=`<div style="padding:25px">
+ <div style="border:2px solid #000;text-align:center;padding:8px"><h2 style="margin:0">شهادة ضمان</h2></div><br>
+ <p>اسم العميل: <b>${w.customer}</b> &nbsp;&nbsp; جوال: <b>${w.phone||""}</b></p>
+ <p>تاريخ بداية الضمان: <b>${d.toLocaleDateString("ar-EG")}</b> &nbsp;&nbsp; الموافق: <b>${hijri}</b></p>
+ <table style="border:1px solid #000"><tr><th style="background:#ddd;color:#000;border:1px solid #000">م</th><th style="background:#ddd;color:#000;border:1px solid #000">البيان</th><th style="background:#ddd;color:#000;border:1px solid #000">الكمية</th><th style="background:#ddd;color:#000;border:1px solid #000">مدة الضمان</th></tr>
+ <tr><td style="border:1px solid #000">1</td><td style="border:1px solid #000">${w.item||w.work||""}</td><td style="border:1px solid #000">${w.qty||1}</td><td style="border:1px solid #000">${w.duration||((w.days||"")+" يوم")}</td></tr></table><br>
+ <table style="border:1px solid #000">${warrantyTerms.map(t=>`<tr><td style="border:1px solid #000;font-size:15px">${t}</td></tr>`).join("")}</table>
+ <p>ملاحظة: <b>${w.note||""}</b></p>
+ <p style="text-align:left"><b>مركز التكامل التقني الحديثة</b></p>
+ <hr><p style="text-align:center">مركز التكامل الحديث - صناعية أحد رفيدة - خلف النهدي لقطع الغيار - جوال: 0573713295 - 0562817962</p></div>`;
  if(db.warranties.find(x=>x.id==id)){db.archivedWarranties.push(w);db.warranties=db.warranties.filter(x=>x.id!=id);save()}
  modal.style.display="none";window.print();render();
 }
+function addEmployee(){
+ db.employees.push({name:eName.value,base:+eBase.value||0,allow:+eAllow.value||0,days:26,otHours:0,otRate:+eRate.value||0,deduct:0,advanceBalance:0,advanceManual:0});
+ save();render();
+}
 function empTable(edit){
- return `<table><tr><th>الموظف</th><th>الراتب الأساسي</th><th>أيام الحضور</th><th>ساعات الأوفرتايم</th><th>رصيد السلفة</th></tr>`+
+ return `<table><tr><th>الموظف</th><th>الراتب الأساسي</th><th>أيام الحضور</th><th>ساعات الأوفرتايم</th><th>رصيد السلفة</th><th>إجراء</th></tr>`+
  db.employees.map((e,i)=>`<tr><td>${e.name}</td><td>${money(e.base)}</td>
  <td>${edit?`<input type="number" value="${e.days}" onchange="db.employees[${i}].days=+this.value;save()">`:e.days}</td>
  <td>${edit?`<input type="number" value="${e.otHours}" onchange="db.employees[${i}].otHours=+this.value;save()">`:e.otHours}</td>
- <td>${money(e.advanceBalance)}</td></tr>`).join("")+"</table>";
+ <td>${money(e.advanceBalance)}</td>
+ <td><button class="gray" onclick="if(confirm('حذف الموظف؟')){db.employees.splice(${i},1);save();render()}">🗑️ حذف</button></td></tr>`).join("")+"</table>";
 }
 function payrollCalc(e){let ot=e.otHours*e.otRate;return{ot,net:e.base+e.allow+ot-e.deduct-(e.advanceManual||0)}}
 function renderPayroll(){
@@ -207,9 +348,9 @@ function renderPayroll(){
  ${db.employees.map((e,i)=>{let c=payrollCalc(e);return `<tr><td>${e.name}</td><td>${money(e.base)}</td><td>${e.days}</td><td>${money(c.ot)}</td><td>${money(e.allow)}</td><td>${money(e.deduct)}</td>
  <td><input type="number" placeholder="أدخل المبلغ" value="${e.advanceManual||""}" onchange="db.employees[${i}].advanceManual=+this.value||0;save();renderPayroll()"></td>
  <td><b>${money(c.net)}</b></td></tr>`}).join("")}</table>
- <div class="box" style="margin-top:16px"><h3>إجمالي صافي المسير: ${money(total)}</h3>
+ <div class="box"><h3>إجمالي صافي المسير: ${money(total)}</h3>
  <button onclick="approvePayroll(${total})">اعتماد المسير</button>
- <button class="blue" onclick="window.print()">طباعة المسير</button></div>`;
+ <button class="blue" onclick="window.print()">🖨️ طباعة المسير</button></div>`;
 }
 function approvePayroll(total){
  for(let e of db.employees)if((e.advanceManual||0)>e.advanceBalance){alert("خصم السلفة أكبر من رصيد سلفة "+e.name);return}
