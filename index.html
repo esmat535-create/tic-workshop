@@ -1,274 +1,873 @@
 import streamlit as st
-import sqlite3, pandas as pd, os, base64
+import sqlite3
+import pandas as pd
+import os
+import base64
 from datetime import date, datetime, timedelta
-COMPANY="مركز التكامل التقني الحديثة"; DB="center.db"
-st.set_page_config(page_title=COMPANY,layout="wide")
-USERS={"admin":"1234","safar":"2026"}
+
+COMPANY = "مركز التكامل التقني الحديثة"
+DB = "center.db"
+st.set_page_config(page_title=COMPANY, layout="wide")
+USERS = {"admin": "1234", "safar": "2026"}
+
 def logo_html():
     if os.path.exists("logo.png"):
-        with open("logo.png","rb") as f: b64=base64.b64encode(f.read()).decode()
-        return f"<img src='data:image/png;base64,{b64}' style='width:100%;max-height:220px;object-fit:contain;display:block;margin:0 0 8px 0'>"
-    return f"<h2 style='text-align:center;color:#B91C1C;margin:0'>{COMPANY}</h2>"
-if "logged_in" not in st.session_state: st.session_state.logged_in=False
+        with open("logo.png", "rb") as f:
+            b64 = base64.b64encode(f.read()).decode()
+        style = "width:100%;max-height:220px;object-fit:contain;display:block"
+        return "<img src='data:image/png;base64," + b64 + "' style='" + style + "'>"
+    return "<h2 style='text-align:center;color:#B91C1C'>" + COMPANY + "</h2>"
+
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+
 if not st.session_state.logged_in:
-    st.markdown(logo_html(),unsafe_allow_html=True)
-    c1,c2,c3=st.columns([1,2,1])
+    st.markdown(logo_html(), unsafe_allow_html=True)
+    c1, c2, c3 = st.columns([1, 2, 1])
     with c2:
-        u=st.text_input("👤 اسم المستخدم"); p=st.text_input("🔒 كلمة السر",type="password")
-        if st.button("دخول",use_container_width=True):
-            if u in USERS and USERS[u]==p: st.session_state.logged_in=True; st.session_state.username=u; st.rerun()
-            else: st.error("اسم المستخدم أو كلمة السر غلط")
+        u = st.text_input("اسم المستخدم")
+        p = st.text_input("كلمة السر", type="password")
+        if st.button("دخول", use_container_width=True):
+            if u in USERS and USERS[u] == p:
+                st.session_state.logged_in = True
+                st.session_state.username = u
+                st.rerun()
+            else:
+                st.error("اسم المستخدم أو كلمة السر غلط")
     st.stop()
-st.markdown("""<style>@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
-*{font-family:'Cairo',sans-serif!important}.stApp{background:#F2F2F5;direction:rtl;text-align:right}
-section[data-testid="stSidebar"]{background:linear-gradient(180deg,#B91C1C,#7F1D1D)!important;direction:rtl}
-section[data-testid="stSidebar"] *{color:white!important}
-section[data-testid="stSidebar"] button{background:rgba(255,255,255,.15)!important;border:none!important;border-radius:12px!important;text-align:right!important}
-.card{background:white;border-radius:14px;padding:14px 16px;margin-bottom:10px;border-right:5px solid #B91C1C}
-.card-blue{background:white;border-radius:14px;padding:14px 16px;margin-bottom:10px;border-right:5px solid #2563EB}
-.top-card{background:white;border-radius:16px;padding:18px;text-align:center}.top-card h1{color:#B91C1C}
-.title-bar{background:#B91C1C;color:white;padding:12px 16px;border-radius:12px 12px 0 0;font-size:18px;font-weight:800;margin-top:18px}
-.contract-paper{background:white;border:2px solid #000;border-radius:8px;padding:10px 16px 16px;margin-bottom:14px;font-size:13px;line-height:1.5}
-.receipt-paper{background:white;border:2px solid #0A7A3A;border-radius:12px;padding:10px 20px 20px;margin-bottom:12px}
-.payroll{width:100%;border-collapse:collapse;background:white;font-size:13px;text-align:center}
-.payroll th,.payroll td{border:1px solid #999;padding:6px}.payroll .h1{background:#B91C1C;color:white;font-size:18px}
-.payroll .h2{background:#FCE4E4}.payroll .tot{background:#FEF3C7;font-weight:900}
-@media print{section[data-testid="stSidebar"],header{display:none!important}}</style>""",unsafe_allow_html=True)
-st.markdown(logo_html(),unsafe_allow_html=True); st.markdown("---",unsafe_allow_html=True)
-BRANDS=["هيونداي","تويوتا","كيا","شيفروليه","جينسس","أخرى"]; RECEIVERS=["أحمد عسل","محمود حمودة"]
-PAYMENT_METHODS=["نقدا","تحويل ابومويد","تحويل لراجحي المؤسسة","شبكة"]
+
+css = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+* { font-family:'Cairo',sans-serif !important; }
+.stApp { background:#F2F2F5; direction:rtl; text-align:right; }
+section[data-testid="stSidebar"] { background:#7F1D1D !important; direction:rtl; }
+section[data-testid="stSidebar"] * { color:white !important; }
+section[data-testid="stSidebar"] button {
+    background:rgba(255,255,255,.15) !important;
+    border:none !important;
+    border-radius:12px !important;
+}
+.card {
+    background:white; border-radius:14px; padding:14px;
+    margin-bottom:10px; border-right:5px solid #B91C1C;
+}
+.card-blue {
+    background:white; border-radius:14px; padding:14px;
+    margin-bottom:10px; border-right:5px solid #2563EB;
+}
+.top-card { background:white; border-radius:16px; padding:18px; text-align:center; }
+.top-card h1 { color:#B91C1C; }
+.title-bar {
+    background:#B91C1C; color:white; padding:12px;
+    border-radius:12px 12px 0 0; font-weight:800; margin-top:18px;
+}
+.contract-paper {
+    background:white; border:2px solid #000; border-radius:8px;
+    padding:10px 16px 16px; margin-bottom:14px; font-size:13px;
+}
+.receipt-paper {
+    background:white; border:2px solid #0A7A3A; border-radius:12px;
+    padding:10px 20px 20px; margin-bottom:12px;
+}
+.payroll { width:100%; border-collapse:collapse; background:white; text-align:center; font-size:13px; }
+.payroll th, .payroll td { border:1px solid #999; padding:6px; }
+.payroll .h1 { background:#B91C1C; color:white; font-size:18px; }
+.payroll .h2 { background:#FCE4E4; }
+.payroll .tot { background:#FEF3C7; font-weight:900; }
+@media print { section[data-testid="stSidebar"], header { display:none !important; } }
+</style>
+"""
+st.markdown(css, unsafe_allow_html=True)
+st.markdown(logo_html(), unsafe_allow_html=True)
+st.markdown("---")
+
+BRANDS = ["هيونداي", "تويوتا", "كيا", "شيفروليه", "جينسس", "أخرى"]
+RECEIVERS = ["أحمد عسل", "محمود حمودة"]
+PAYMENT_METHODS = ["نقدا", "تحويل ابومويد", "تحويل لراجحي المؤسسة", "شبكة"]
+
 def conn():
-    c=sqlite3.connect(DB);c.row_factory=sqlite3.Row;return c
-def add_col(c,t,col,typ):
-    if col not in [r[1] for r in c.execute(f"PRAGMA table_info({t})")]:c.execute(f"ALTER TABLE {t} ADD COLUMN {col} {typ}")
+    c = sqlite3.connect(DB)
+    c.row_factory = sqlite3.Row
+    return c
+
+def add_col(c, table, col, typ):
+    cols = [r[1] for r in c.execute("PRAGMA table_info(" + table + ")")]
+    if col not in cols:
+        c.execute("ALTER TABLE " + table + " ADD COLUMN " + col + " " + typ)
+
 def init():
-    c=conn()
-    c.execute("CREATE TABLE IF NOT EXISTS contracts(id INTEGER PRIMARY KEY AUTOINCREMENT,customer TEXT,phone TEXT,id_number TEXT,brand TEXT,model TEXT,plate TEXT,owner TEXT,owner_id TEXT,receive_date TEXT,delivery_expected TEXT,warranty_days INTEGER,agreement REAL,paid REAL,remaining REAL,notes_customer TEXT,notes_center TEXT,status TEXT DEFAULT 'السيارة مستلمة',created_at TEXT,receiver TEXT DEFAULT '',payment_method TEXT DEFAULT 'نقدا')")
-    c.execute("CREATE TABLE IF NOT EXISTS parts(id INTEGER PRIMARY KEY AUTOINCREMENT,contract_id INTEGER,part_name TEXT,supplier TEXT,price REAL,date TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS receipts(id INTEGER PRIMARY KEY AUTOINCREMENT,contract_id INTEGER,customer TEXT,amount REAL,date TEXT,method TEXT,for_what TEXT,notes TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS employees(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,job TEXT,salary REAL,join_date TEXT,phone TEXT,id_number TEXT)")
-    for col,typ in [("nationality","TEXT DEFAULT ''"),("housing","REAL DEFAULT 0"),("transport","REAL DEFAULT 0"),("sponsorship","TEXT DEFAULT 'نعم'")]:add_col(c,"employees",col,typ)
-    for col,typ in [("warranty_start","TEXT DEFAULT ''"),("warranty_end","TEXT DEFAULT ''"),("warranty_terms","TEXT DEFAULT ''"),("warranty_saved","INTEGER DEFAULT 0")]:add_col(c,"contracts",col,typ)
-    c.execute("CREATE TABLE IF NOT EXISTS attendance(id INTEGER PRIMARY KEY AUTOINCREMENT,emp_id INTEGER,date TEXT,status TEXT,overtime_days REAL DEFAULT 0,note TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS productivity(id INTEGER PRIMARY KEY AUTOINCREMENT,emp_id INTEGER,work_type TEXT,count INTEGER,receive_date TEXT,delivery_date TEXT,car_info TEXT,note TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS advances(id INTEGER PRIMARY KEY AUTOINCREMENT,emp_id INTEGER,date TEXT,amount REAL,notes TEXT)")
-    c.execute("CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value REAL)")
-    c.execute("INSERT OR IGNORE INTO settings VALUES('absence_value',100),('overtime_value',100)");c.commit();c.close()
+    c = conn()
+    c.execute("""CREATE TABLE IF NOT EXISTS contracts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer TEXT, phone TEXT, id_number TEXT,
+        brand TEXT, model TEXT, plate TEXT,
+        owner TEXT, owner_id TEXT,
+        receive_date TEXT, delivery_expected TEXT,
+        warranty_days INTEGER, agreement REAL,
+        paid REAL, remaining REAL,
+        notes_customer TEXT, notes_center TEXT,
+        status TEXT DEFAULT 'السيارة مستلمة',
+        created_at TEXT, receiver TEXT DEFAULT '',
+        payment_method TEXT DEFAULT 'نقدا')""")
+    c.execute("""CREATE TABLE IF NOT EXISTS parts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        contract_id INTEGER, part_name TEXT,
+        supplier TEXT, price REAL, date TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS receipts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        contract_id INTEGER, customer TEXT, amount REAL,
+        date TEXT, method TEXT, for_what TEXT, notes TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS employees (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT, job TEXT, salary REAL,
+        join_date TEXT, phone TEXT, id_number TEXT)""")
+    add_col(c, "employees", "nationality", "TEXT DEFAULT ''")
+    add_col(c, "employees", "housing", "REAL DEFAULT 0")
+    add_col(c, "employees", "transport", "REAL DEFAULT 0")
+    add_col(c, "employees", "sponsorship", "TEXT DEFAULT 'نعم'")
+    add_col(c, "contracts", "warranty_start", "TEXT DEFAULT ''")
+    add_col(c, "contracts", "warranty_end", "TEXT DEFAULT ''")
+    add_col(c, "contracts", "warranty_terms", "TEXT DEFAULT ''")
+    add_col(c, "contracts", "warranty_saved", "INTEGER DEFAULT 0")
+    c.execute("""CREATE TABLE IF NOT EXISTS attendance (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        emp_id INTEGER, date TEXT, status TEXT,
+        overtime_days REAL DEFAULT 0, note TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS productivity (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        emp_id INTEGER, work_type TEXT, count INTEGER,
+        receive_date TEXT, delivery_date TEXT,
+        car_info TEXT, note TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS advances (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        emp_id INTEGER, date TEXT, amount REAL, notes TEXT)""")
+    c.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value REAL)")
+    c.execute("INSERT OR IGNORE INTO settings VALUES ('absence_value', 100)")
+    c.execute("INSERT OR IGNORE INTO settings VALUES ('overtime_value', 100)")
+    c.commit()
+    c.close()
+
 init()
-def q(s,p=()):
-    c=conn();r=c.execute(s,p).fetchall();c.close();return r
-def one(s,p=()):
-    c=conn();r=c.execute(s,p).fetchone();c.close();return r
-def exe(s,p=()):
-    c=conn();c.execute(s,p);c.commit();c.close()
+
+def q(sql, p=()):
+    c = conn()
+    r = c.execute(sql, p).fetchall()
+    c.close()
+    return r
+
+def one(sql, p=()):
+    c = conn()
+    r = c.execute(sql, p).fetchone()
+    c.close()
+    return r
+
+def exe(sql, p=()):
+    c = conn()
+    c.execute(sql, p)
+    c.commit()
+    c.close()
+
 def setting(k):
-    r=one("SELECT value FROM settings WHERE key=?",(k,));return float(r[0]) if r else 100
-WARRANTY_TERMS="""1- أتعهد بعدم الوقوف على صيانة المركبة لسلامتي وعدم تشتيت الفني أثناء العمل. | 2- أوافق على قيادة الفني للسيارة في الطريق العام لتجربتها وخارج المركز.
-3- أفوض المركز بشراء أي قطعة يراها ضرورية وألتزم بسدادها عند إحضار الفاتورة. | 4- الضمان يشمل نقص الزيت والدخان والتهريب والحرارة عند تغير المحرك.
-5- الضمان يشمل النتعات والتهريبات عند تغير القير ولا يشمل عصا التحكم. | 6- الضمان لا يشمل الحرارة عند وجود خلل في الردياتير أو منظومة التبريد.
-7- الضمان لا يشمل عند التوضيب بقطع غير أصلية أو خرط أو مسح لدى المخرطة. | 8- الضمان لا يشمل السطحة في حال العطل لأي سبب.
-9- الضمان لا يشمل الأعطال الكهربائية والكمبيوتر وأعمال التكييف. | 10- الضمان لا يشمل سوء الاستخدام وكسر المحرك.
-11- يجب تغيير زيت وفلتر الماكينة بعد 1000 كم من تاريخ خروج السيارة. | 12- يجب غسيل الردياتير بعد تركيب الماكينة.
-13- الضمان لا يجدد ولا يمدد، ولا يحق للعميل مراجعة الورشة بعد انتهاء فترة الضمان. | 14- في حالة إعادة المحرك أو القير أو إهمال مركبة لأكثر من 30 يوم يتم خصم 25% من قيمة الاتفاق أو مبلغ 3000 ريال بحد أقصى أيهما أقل.
-15- أتعهد بعدم ترك مركبتي في المركز لأكثر من 30 يوم بعد تنفيذ الصيانة أو عدم التوصل لاتفاق."""
+    r = one("SELECT value FROM settings WHERE key=?", (k,))
+    return float(r[0]) if r else 100
+    WARRANTY_TERMS = (
+    "1- أتعهد بعدم الوقوف على صيانة المركبة لسلامتي وعدم تشتيت الفني أثناء العمل. "
+    "2- أوافق على قيادة الفني للسيارة في الطريق العام لتجربتها وخارج المركز.\n"
+    "3- أفوض المركز بشراء أي قطعة يراها ضرورية وألتزم بسدادها عند إحضار الفاتورة. "
+    "4- الضمان يشمل نقص الزيت والدخان والتهريب والحرارة عند تغير المحرك.\n"
+    "5- الضمان يشمل النتعات والتهريبات عند تغير القير ولا يشمل عصا التحكم. "
+    "6- الضمان لا يشمل الحرارة عند وجود خلل في الردياتير أو منظومة التبريد.\n"
+    "7- الضمان لا يشمل عند التوضيب بقطع غير أصلية أو خرط أو مسح لدى المخرطة. "
+    "8- الضمان لا يشمل السطحة في حال العطل لأي سبب.\n"
+    "9- الضمان لا يشمل الأعطال الكهربائية والكمبيوتر وأعمال التكييف. "
+    "10- الضمان لا يشمل سوء الاستخدام وكسر المحرك.\n"
+    "11- يجب تغيير زيت وفلتر الماكينة بعد 1000 كم من تاريخ خروج السيارة. "
+    "12- يجب غسيل الردياتير بعد تركيب الماكينة.\n"
+    "13- الضمان لا يجدد ولا يمدد، ولا يحق للعميل مراجعة الورشة بعد انتهاء فترة الضمان. "
+    "14- في حالة إعادة المحرك أو القير أو إهمال مركبة لأكثر من 30 يوم يتم خصم 25% "
+    "من قيمة الاتفاق أو مبلغ 3000 ريال بحد أقصى أيهما أقل.\n"
+    "15- أتعهد بعدم ترك مركبتي في المركز لأكثر من 30 يوم بعد تنفيذ الصيانة "
+    "أو عدم التوصل لاتفاق."
+)
+
 def warranty_dates(t):
-    s=t["warranty_start"] or t["receive_date"] or str(date.today())
-    if t["warranty_end"]:return s,t["warranty_end"]
-    try:e=str(datetime.strptime(s,"%Y-%m-%d").date()+timedelta(days=int(t["warranty_days"] or 30)))
-    except:e=s
-    return s,e
+    start = t["warranty_start"] or t["receive_date"] or str(date.today())
+    if t["warranty_end"]:
+        return start, t["warranty_end"]
+    try:
+        days = int(t["warranty_days"] or 30)
+        end = str(datetime.strptime(start, "%Y-%m-%d").date() + timedelta(days=days))
+    except:
+        end = start
+    return start, end
+
 def warranty_html(t):
-    s,e=warranty_dates(t)
-    return f"""<div style='background:white;border:2px solid #B91C1C;border-radius:16px;padding:10px 20px 20px'>{logo_html()}
-    <h2 style='text-align:center;color:#B91C1C;margin:0'>🛡️ شهادة ضمان</h2><hr>
-    <p><b>اسم العميل:</b> {t['customer']} | <b>الجوال:</b> {t['phone']} | <b>الهوية:</b> {t['id_number']}</p>
-    <p><b>السيارة:</b> {t['brand']} {t['model']} | <b>رقم اللوحة:</b> {t['plate']} | <b>مالك السيارة:</b> {t['owner']} | <b>المستلم:</b> {t['receiver']}</p>
-    <p><b>بداية الضمان:</b> {s} | <b>نهاية الضمان:</b> {e} | <b>المدة:</b> {t['warranty_days']} يوم | <b>السداد:</b> {t['payment_method']}</p>
-    <p><b>البيان:</b> صيانة {t['brand']} {t['model']} - {t['agreement']:,.0f} ﷼</p><hr>
-    <pre style='white-space:pre-wrap;font-size:14px;line-height:1.8'>{t['warranty_terms'] or WARRANTY_TERMS}</pre><hr>
-    <p><b>ملاحظة:</b> {t['notes_center'] or ''}</p><br><p style='display:flex;justify-content:space-between'><span>توقيع العميل: ....................</span><span>توقيع المركز / {t['receiver']}: ....................</span></p></div>"""
-def contract_html(t,copy_name):
-    return f"""<div class='contract-paper'>{logo_html()}<div style='display:flex;justify-content:space-between'>
-    <span style='background:#B91C1C;color:white;padding:4px 12px;border-radius:8px;font-weight:800'>{copy_name}</span><span><b>عقد اتفاق</b></span><span>رقم العقد: #{t['id']} | {t['receive_date']}</span></div><hr>
-    <table style='width:100%'><tr><td><b>اسم العميل:</b> {t['customer']}</td><td><b>الجوال:</b> {t['phone']}</td><td><b>الهوية:</b> {t['id_number']}</td></tr>
-    <tr><td><b>العلامة:</b> {t['brand']}</td><td><b>الموديل:</b> {t['model']}</td><td><b>اللوحة:</b> {t['plate']}</td></tr>
-    <tr><td><b>مالك السيارة:</b> {t['owner']}</td><td><b>هوية المالك:</b> {t['owner_id']}</td><td><b>المستلم:</b> {t['receiver']}</td></tr>
-    <tr><td><b>الاستلام:</b> {t['receive_date']}</td><td><b>التسليم المتوقع:</b> {t['delivery_expected']}</td><td><b>الضمان:</b> {t['warranty_days']} يوم</td></tr></table>
-    <table style='width:100%;text-align:center' border='1'><tr><th>البيان</th><th>الاتفاق</th><th>المدفوع</th><th>المتبقي</th><th>السداد</th></tr>
-    <tr><td>صيانة {t['brand']} {t['model']}</td><td>{t['agreement']:,.0f}</td><td>{t['paid']:,.0f}</td><td>{t['remaining']:,.0f}</td><td>{t['payment_method']}</td></tr></table>
-    <p><b>ملاحظات للعميل:</b> {t['notes_customer'] or '-'} | <b>ملاحظات المركز:</b> {t['notes_center'] or '-'}</p>
-    <p><b>الشروط والأحكام:</b></p><pre style='white-space:pre-wrap'>{WARRANTY_TERMS}</pre>
-    <div style='display:flex;justify-content:space-between'><span><b>توقيع العميل</b><br>الاسم: .................... التوقيع: ....................</span>
-    <span><b>توقيع المركز / {t['receiver']}</b><br>الاسم: .................... التوقيع: ....................</span></div></div>"""
+    start, end = warranty_dates(t)
+    terms = t["warranty_terms"] or WARRANTY_TERMS
+    h = "<div style='background:white;border:2px solid #B91C1C;"
+    h += "border-radius:16px;padding:10px 20px 20px'>"
+    h += logo_html()
+    h += "<h2 style='text-align:center;color:#B91C1C;margin:0'>شهادة ضمان</h2><hr>"
+    h += "<p><b>اسم العميل:</b> " + str(t["customer"])
+    h += " | <b>الجوال:</b> " + str(t["phone"])
+    h += " | <b>الهوية:</b> " + str(t["id_number"]) + "</p>"
+    h += "<p><b>السيارة:</b> " + str(t["brand"]) + " " + str(t["model"])
+    h += " | <b>رقم اللوحة:</b> " + str(t["plate"])
+    h += " | <b>مالك السيارة:</b> " + str(t["owner"])
+    h += " | <b>المستلم:</b> " + str(t["receiver"]) + "</p>"
+    h += "<p><b>بداية الضمان:</b> " + start
+    h += " | <b>نهاية الضمان:</b> " + end
+    h += " | <b>المدة:</b> " + str(t["warranty_days"]) + " يوم"
+    h += " | <b>السداد:</b> " + str(t["payment_method"]) + "</p>"
+    h += "<p><b>البيان:</b> صيانة " + str(t["brand"]) + " " + str(t["model"])
+    h += " - " + format(t["agreement"] or 0, ",.0f") + " ريال</p><hr>"
+    h += "<pre style='white-space:pre-wrap;font-size:14px;line-height:1.8'>"
+    h += terms + "</pre><hr>"
+    h += "<p><b>ملاحظة:</b> " + str(t["notes_center"] or "") + "</p><br>"
+    h += "<p style='display:flex;justify-content:space-between'>"
+    h += "<span>توقيع العميل: ....................</span>"
+    h += "<span>توقيع المركز: ....................</span></p></div>"
+    return h
+
+def contract_html(t, copy_name):
+    h = "<div class='contract-paper'>"
+    h += logo_html()
+    h += "<div style='display:flex;justify-content:space-between'>"
+    h += "<span style='background:#B91C1C;color:white;padding:4px 12px;"
+    h += "border-radius:8px;font-weight:800'>" + copy_name + "</span>"
+    h += "<span><b>عقد اتفاق</b></span>"
+    h += "<span>رقم العقد: " + str(t["id"]) + " | " + str(t["receive_date"])
+    h += "</span></div><hr>"
+    h += "<table style='width:100%'>"
+    h += "<tr><td><b>اسم العميل:</b> " + str(t["customer"]) + "</td>"
+    h += "<td><b>الجوال:</b> " + str(t["phone"]) + "</td>"
+    h += "<td><b>الهوية:</b> " + str(t["id_number"]) + "</td></tr>"
+    h += "<tr><td><b>العلامة:</b> " + str(t["brand"]) + "</td>"
+    h += "<td><b>الموديل:</b> " + str(t["model"]) + "</td>"
+    h += "<td><b>اللوحة:</b> " + str(t["plate"]) + "</td></tr>"
+    h += "<tr><td><b>مالك السيارة:</b> " + str(t["owner"]) + "</td>"
+    h += "<td><b>هوية المالك:</b> " + str(t["owner_id"]) + "</td>"
+    h += "<td><b>المستلم:</b> " + str(t["receiver"]) + "</td></tr>"
+    h += "<tr><td><b>الاستلام:</b> " + str(t["receive_date"]) + "</td>"
+    h += "<td><b>التسليم المتوقع:</b> " + str(t["delivery_expected"]) + "</td>"
+    h += "<td><b>الضمان:</b> " + str(t["warranty_days"]) + " يوم</td></tr></table>"
+    h += "<table style='width:100%;text-align:center' border='1'>"
+    h += "<tr><th>البيان</th><th>الاتفاق</th><th>المدفوع</th>"
+    h += "<th>المتبقي</th><th>السداد</th></tr>"
+    h += "<tr><td>صيانة " + str(t["brand"]) + " " + str(t["model"]) + "</td>"
+    h += "<td>" + format(t["agreement"] or 0, ",.0f") + "</td>"
+    h += "<td>" + format(t["paid"] or 0, ",.0f") + "</td>"
+    h += "<td>" + format(t["remaining"] or 0, ",.0f") + "</td>"
+    h += "<td>" + str(t["payment_method"]) + "</td></tr></table>"
+    h += "<p><b>ملاحظات للعميل:</b> " + str(t["notes_customer"] or "-")
+    h += " | <b>ملاحظات المركز:</b> " + str(t["notes_center"] or "-") + "</p>"
+    h += "<p><b>الشروط والأحكام:</b></p>"
+    h += "<pre style='white-space:pre-wrap'>" + WARRANTY_TERMS + "</pre>"
+    h += "<div style='display:flex;justify-content:space-between'>"
+    h += "<span><b>توقيع العميل</b><br>الاسم: ....................</span>"
+    h += "<span><b>توقيع المركز</b><br>الاسم: ....................</span>"
+    h += "</div></div>"
+    return h
+
 def receipt_html(r):
-    return f"""<div class='receipt-paper'>{logo_html()}<h3 style='text-align:center;margin:0'>🧾 سند قبض</h3><hr>
-    <p><b>سند رقم:</b> #{r['id']} | <b>التاريخ:</b> {r['date']}</p><p><b>استلمنا من:</b> {r['customer']}</p>
-    <p><b>مبلغ وقدره:</b> <b style='color:#0A7A3A;font-size:20px'>{r['amount']:,.0f} ﷼</b></p>
-    <p><b>وذلك مقابل:</b> {r['for_what']}</p><p><b>السداد:</b> {r['method']} | <b>ملاحظة:</b> {r['notes']}</p><hr>
-    <p style='display:flex;justify-content:space-between'><span>المحاسب: ....................</span><span>المستلم: ....................</span></p></div>"""
+    h = "<div class='receipt-paper'>"
+    h += logo_html()
+    h += "<h3 style='text-align:center;margin:0'>سند قبض</h3><hr>"
+    h += "<p><b>سند رقم:</b> " + str(r["id"])
+    h += " | <b>التاريخ:</b> " + str(r["date"]) + "</p>"
+    h += "<p><b>استلمنا من:</b> " + str(r["customer"]) + "</p>"
+    h += "<p><b>مبلغ وقدره:</b> "
+    h += "<b style='color:#0A7A3A;font-size:20px'>"
+    h += format(r["amount"] or 0, ",.0f") + " ريال</b></p>"
+    h += "<p><b>وذلك مقابل:</b> " + str(r["for_what"]) + "</p>"
+    h += "<p><b>السداد:</b> " + str(r["method"])
+    h += " | <b>ملاحظة:</b> " + str(r["notes"]) + "</p><hr>"
+    h += "<p style='display:flex;justify-content:space-between'>"
+    h += "<span>المحاسب: ....................</span>"
+    h += "<span>المستلم: ....................</span></p></div>"
+    return h
+
 with st.sidebar:
-    st.markdown(f"### 🔧 {COMPANY}")
-    if st.button("🚪 تسجيل خروج",use_container_width=True):st.session_state.logged_in=False;st.rerun()
+    st.markdown("### " + COMPANY)
+    if st.button("تسجيل خروج", use_container_width=True):
+        st.session_state.logged_in = False
+        st.rerun()
     st.markdown("---")
-    for label,key in [("🏠 لوحة التحكم","home"),("📝 عقد جديد","new_contract"),("📄 العقود النشطة","contracts"),("🖨️ طباعة العقد (ورقتين)","print_contract"),("📦 أرشيف العقود","archive"),("🛡️ شهادات الضمان","warranty"),("🗄️ أرشيف شهادات الضمان","warranty_archive"),("🧾 سند قبض","receipt"),("🔩 قطع الغيار","parts"),("👨‍🔧 شئون الموظفين","employees"),("🕒 حضور وانصراف","attendance"),("💸 سلف الموظفين","advances"),("💰 مسير الرواتب","payroll"),("⚙️ إعداد الرواتب","payroll_settings"),("📈 إنتاجية الفنيين","productivity")]:
-        if st.button(label,use_container_width=True):st.session_state.page=key
+    menu = [
+        ("لوحة التحكم", "home"),
+        ("عقد جديد", "new_contract"),
+        ("العقود النشطة", "contracts"),
+        ("طباعة العقد", "print_contract"),
+        ("أرشيف العقود", "archive"),
+        ("شهادات الضمان", "warranty"),
+        ("أرشيف شهادات الضمان", "warranty_archive"),
+        ("سند قبض", "receipt"),
+        ("قطع الغيار", "parts"),
+        ("شئون الموظفين", "employees"),
+        ("حضور وانصراف", "attendance"),
+        ("سلف الموظفين", "advances"),
+        ("مسير الرواتب", "payroll"),
+        ("إعداد الرواتب", "payroll_settings"),
+        ("إنتاجية الفنيين", "productivity"),
+    ]
+    for label, key in menu:
+        if st.button(label, use_container_width=True):
+            st.session_state.page = key
     st.caption("نسخة 8 - اللوجو بعرض الورقة")
-if "page" not in st.session_state:st.session_state.page="home"
-page=st.session_state.page;contracts=q("SELECT * FROM contracts ORDER BY id DESC")
-active=[x for x in contracts if x["status"]=="السيارة مستلمة"];archived=[x for x in contracts if x["status"]=="تم تسليم السيارة"]
-emps=q("SELECT * FROM employees ORDER BY id DESC");receipts_all=q("SELECT * FROM receipts ORDER BY id DESC")
-if page=="home":
-    c1,c2,c3=st.columns([1,2,1])
+
+if "page" not in st.session_state:
+    st.session_state.page = "home"
+page = st.session_state.page
+contracts = q("SELECT * FROM contracts ORDER BY id DESC")
+active = [x for x in contracts if x["status"] == "السيارة مستلمة"]
+archived = [x for x in contracts if x["status"] == "تم تسليم السيارة"]
+emps = q("SELECT * FROM employees ORDER BY id DESC")
+receipts_all = q("SELECT * FROM receipts ORDER BY id DESC")
+
+if page == "home":
+    c1, c2, c3 = st.columns([1, 2, 1])
     with c2:
-        if st.button("📝 + عقد جديد",use_container_width=True):st.session_state.page="new_contract";st.rerun()
-    c1,c2,c3,c4=st.columns(4)
-    for col,title,val in [(c1,"عقود نشطة",len(active)),(c2,"في الأرشيف",len(archived)),(c3,"إجمالي الاتفاقات",f"{sum(x['agreement'] or 0 for x in contracts):,.0f} ﷼"),(c4,"إجمالي المتبقي",f"{sum(x['remaining'] or 0 for x in contracts):,.0f} ﷼")]:
-        with col:st.markdown(f"<div class='top-card'><h3>{title}</h3><h1>{val}</h1></div>",unsafe_allow_html=True)
-    st.markdown("<div class='title-bar'>🚗 العقود النشطة</div>",unsafe_allow_html=True)
-    if active:st.dataframe(pd.DataFrame([{"رقم العقد":x["id"],"العميل":x["customer"],"السيارة":f"{x['brand']} {x['model']}","اللوحة":x["plate"],"الاتفاق":x["agreement"],"المتبقي":x["remaining"]} for x in active]),use_container_width=True,hide_index=True)
-elif page=="new_contract":
-    st.title("📝 عقد اتفاق جديد")
+        if st.button("عقد جديد", use_container_width=True):
+            st.session_state.page = "new_contract"
+            st.rerun()
+    c1, c2, c3, c4 = st.columns(4)
+    cards = [
+        (c1, "عقود نشطة", str(len(active))),
+        (c2, "في الأرشيف", str(len(archived))),
+        (c3, "إجمالي الاتفاقات", format(sum(x["agreement"] or 0 for x in contracts), ",.0f")),
+        (c4, "إجمالي المتبقي", format(sum(x["remaining"] or 0 for x in contracts), ",.0f")),
+    ]
+    for col, title, val in cards:
+        with col:
+            st.markdown(
+                "<div class='top-card'><h3>" + title + "</h3><h1>" + val + "</h1></div>",
+                unsafe_allow_html=True,
+            )
+    st.markdown("<div class='title-bar'>العقود النشطة</div>", unsafe_allow_html=True)
+    if active:
+        rows = []
+        for x in active:
+            rows.append({
+                "رقم العقد": x["id"],
+                "العميل": x["customer"],
+                "السيارة": str(x["brand"]) + " " + str(x["model"]),
+                "اللوحة": x["plate"],
+                "الاتفاق": x["agreement"],
+                "المتبقي": x["remaining"],
+            })
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+
+elif page == "new_contract":
+    st.title("عقد اتفاق جديد")
     with st.form("nc"):
-        c1,c2=st.columns(2);customer=c1.text_input("اسم العميل *");phone=c2.text_input("رقم الجوال");id_number=c1.text_input("رقم الهوية")
-        brand_sel=c2.selectbox("العلامة التجارية *",BRANDS);brand_other=c1.text_input("العلامة الأخرى") if brand_sel=="أخرى" else ""
-        model=c1.text_input("الموديل");plate=c2.text_input("رقم اللوحة");owner=c1.text_input("مالك السيارة");owner_id=c2.text_input("هوية المالك")
-        receiver=c1.selectbox("المستلم بالمركز *",RECEIVERS);receive_date=c2.date_input("تاريخ الاستلام",value=date.today())
-        delivery=c1.date_input("التسليم المتوقع",value=date.today());wdays=c2.number_input("مدة الضمان (يوم)",value=30,min_value=0)
-        agreement=c1.number_input("قيمة الاتفاق",min_value=0.0,step=100.0);paid=c2.number_input("المدفوع",min_value=0.0,step=100.0)
-        method=c1.selectbox("طريقة السداد *",PAYMENT_METHODS);nc=c2.text_area("ملاحظات للعميل");ncenter=c1.text_area("ملاحظات المركز")
-        if st.form_submit_button("💾 حفظ + طباعة",use_container_width=True) and customer:
-            exe("INSERT INTO contracts(customer,phone,id_number,brand,model,plate,owner,owner_id,receive_date,delivery_expected,warranty_days,agreement,paid,remaining,notes_customer,notes_center,status,created_at,receiver,payment_method) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(customer,phone,id_number,brand_other or brand_sel,model,plate,owner,owner_id,str(receive_date),str(delivery),wdays,agreement,paid,agreement-paid,nc,ncenter,"السيارة مستلمة",str(date.today()),receiver,method))
-            st.session_state.print_contract=one("SELECT MAX(id) FROM contracts")[0];st.session_state.page="print_contract";st.rerun()
-elif page=="contracts":
-    st.title("📄 العقود النشطة")
+        c1, c2 = st.columns(2)
+        customer = c1.text_input("اسم العميل *")
+        phone = c2.text_input("رقم الجوال")
+        id_number = c1.text_input("رقم الهوية")
+        brand_sel = c2.selectbox("العلامة التجارية *", BRANDS)
+        brand_other = ""
+        if brand_sel == "أخرى":
+            brand_other = c1.text_input("العلامة الأخرى")
+        model = c1.text_input("الموديل")
+        plate = c2.text_input("رقم اللوحة")
+        owner = c1.text_input("مالك السيارة")
+        owner_id = c2.text_input("هوية المالك")
+        receiver = c1.selectbox("المستلم بالمركز *", RECEIVERS)
+        receive_date = c2.date_input("تاريخ الاستلام", value=date.today())
+        delivery = c1.date_input("التسليم المتوقع", value=date.today())
+        wdays = c2.number_input("مدة الضمان (يوم)", value=30, min_value=0)
+        agreement = c1.number_input("قيمة الاتفاق", min_value=0.0, step=100.0)
+        paid = c2.number_input("المدفوع", min_value=0.0, step=100.0)
+        method = c1.selectbox("طريقة السداد *", PAYMENT_METHODS)
+        notes_c = c2.text_area("ملاحظات للعميل")
+        notes_center = c1.text_area("ملاحظات المركز")
+        submitted = st.form_submit_button("حفظ + طباعة", use_container_width=True)
+        if submitted and customer:
+            sql = """INSERT INTO contracts (
+                customer, phone, id_number, brand, model, plate,
+                owner, owner_id, receive_date, delivery_expected,
+                warranty_days, agreement, paid, remaining,
+                notes_customer, notes_center, status, created_at,
+                receiver, payment_method)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"""
+            exe(sql, (
+                customer, phone, id_number, brand_other or brand_sel,
+                model, plate, owner, owner_id,
+                str(receive_date), str(delivery), wdays,
+                agreement, paid, agreement - paid,
+                notes_c, notes_center, "السيارة مستلمة",
+                str(date.today()), receiver, method,
+            ))
+            st.session_state.print_contract = one("SELECT MAX(id) FROM contracts")[0]
+            st.session_state.page = "print_contract"
+            st.rerun()
+
+elif page == "contracts":
+    st.title("العقود النشطة")
     for t in active:
-        st.markdown(f"<div class='card'><b>عقد #{t['id']} - {t['customer']}</b> {t['brand']} {t['model']} - {t['plate']}<br>الاتفاق: {t['agreement']:,.0f} | المتبقي: {t['remaining']:,.0f}</div>",unsafe_allow_html=True)
-        b=st.columns(5)
-        if b[0].button("✅ تم التسليم",key=f"d{t['id']}",use_container_width=True):exe("UPDATE contracts SET status='تم تسليم السيارة',warranty_start=? WHERE id=?",(str(date.today()),t["id"]));st.rerun()
-        if b[1].button("🖨️ طباعة",key=f"p{t['id']}",use_container_width=True):st.session_state.page="print_contract";st.session_state.print_contract=t["id"];st.rerun()
-        if b[2].button("🛡️ ضمان",key=f"w{t['id']}",use_container_width=True):st.session_state.page="warranty";st.session_state.warranty_contract=t["id"];st.rerun()
-        if b[3].button("🧾 سند قبض",key=f"r{t['id']}",use_container_width=True):st.session_state.page="receipt";st.session_state.receipt_contract=t["id"];st.rerun()
-        if b[4].button("🗑️ حذف",key=f"x{t['id']}",use_container_width=True):exe("DELETE FROM contracts WHERE id=?",(t["id"],));st.rerun()
-elif page=="print_contract":
-    st.title("🖨️ طباعة العقد");st.info("للطباعة: Ctrl + P")
+        txt = "<div class='card'><b>عقد " + str(t["id"]) + " - " + str(t["customer"])
+        txt += "</b> " + str(t["brand"]) + " " + str(t["model"])
+        txt += " - " + str(t["plate"]) + "<br>"
+        txt += "الاتفاق: " + format(t["agreement"] or 0, ",.0f")
+        txt += " | المتبقي: " + format(t["remaining"] or 0, ",.0f") + "</div>"
+        st.markdown(txt, unsafe_allow_html=True)
+        b = st.columns(5)
+        if b[0].button("تم التسليم", key="d" + str(t["id"]), use_container_width=True):
+            exe("UPDATE contracts SET status='تم تسليم السيارة', warranty_start=? WHERE id=?",
+                (str(date.today()), t["id"]))
+            st.rerun()
+        if b[1].button("طباعة", key="p" + str(t["id"]), use_container_width=True):
+            st.session_state.page = "print_contract"
+            st.session_state.print_contract = t["id"]
+            st.rerun()
+        if b[2].button("ضمان", key="w" + str(t["id"]), use_container_width=True):
+            st.session_state.page = "warranty"
+            st.session_state.warranty_contract = t["id"]
+            st.rerun()
+        if b[3].button("سند قبض", key="r" + str(t["id"]), use_container_width=True):
+            st.session_state.page = "receipt"
+            st.session_state.receipt_contract = t["id"]
+            st.rerun()
+        if b[4].button("حذف", key="x" + str(t["id"]), use_container_width=True):
+            exe("DELETE FROM contracts WHERE id=?", (t["id"],))
+            st.rerun()
+
+elif page == "print_contract":
+    st.title("طباعة العقد")
+    st.info("للطباعة: Ctrl + P")
     if contracts:
-        cmap={f"عقد #{t['id']} - {t['customer']} - {t['plate']}":t["id"] for t in contracts}
-        idx=list(cmap.values()).index(st.session_state.print_contract) if st.session_state.get("print_contract") in cmap.values() else 0
-        t=one("SELECT * FROM contracts WHERE id=?",(cmap[st.selectbox("اختر العقد",list(cmap),index=idx)],))
-        st.markdown(contract_html(t,"نسخة المركز"),unsafe_allow_html=True);st.markdown("<p style='text-align:center'>✂️ - - - - - - - - - - - - - - -</p>",unsafe_allow_html=True);st.markdown(contract_html(t,"نسخة العميل"),unsafe_allow_html=True)
-elif page=="archive":
-    st.title("📦 أرشيف العقود")
-    if archived:st.dataframe(pd.DataFrame([{"رقم العقد":x["id"],"العميل":x["customer"],"اللوحة":x["plate"],"المتبقي":x["remaining"]} for x in archived]),use_container_width=True,hide_index=True)
-elif page in ("warranty","warranty_archive"):
-    st.title("🛡️ شهادات الضمان" if page=="warranty" else "🗄️ أرشيف شهادات الضمان")
-    lst=contracts if page=="warranty" else archived
-    if not lst:st.warning("لا توجد عقود")
-    elif page=="warranty_archive":
-        for t in lst:
-            s,e=warranty_dates(t);st.markdown(f"<div class='card'><b>{t['customer']}</b> | عقد #{t['id']} | {t['plate']}<br>{s} إلى {e}</div>",unsafe_allow_html=True)
-            b=st.columns(3)
-            if b[0].button("🖨️ طباعة",key=f"wp{t['id']}",use_container_width=True):st.session_state.show_w=t["id"]
-            if b[1].button("✏️ تعديل تاريخ الضمان",key=f"we{t['id']}",use_container_width=True):st.session_state.edit_w=t["id"]
-            b[2].download_button("📄 PDF",f"<html dir='rtl'><meta charset='utf-8'><body>{warranty_html(t)}</body></html>".encode(),f"warranty_{t['id']}.html","text/html",key=f"wf{t['id']}",use_container_width=True)
-            if st.session_state.get("edit_w")==t["id"]:
-                ns=st.date_input("بداية الضمان",value=datetime.strptime(s,"%Y-%m-%d").date(),key=f"ns{t['id']}");ne=st.date_input("نهاية الضمان",value=datetime.strptime(e,"%Y-%m-%d").date(),key=f"ne{t['id']}")
-                if st.button("💾 حفظ",key=f"ws{t['id']}"):exe("UPDATE contracts SET warranty_start=?,warranty_end=?,warranty_days=? WHERE id=?",(str(ns),str(ne),(ne-ns).days,t["id"]));st.rerun()
-            if st.session_state.get("show_w")==t["id"]:st.markdown(warranty_html(t),unsafe_allow_html=True)
+        cmap = {}
+        for t in contracts:
+            label = "عقد " + str(t["id"]) + " - " + str(t["customer"])
+            label += " - " + str(t["plate"])
+            cmap[label] = t["id"]
+        idx = 0
+        if st.session_state.get("print_contract") in cmap.values():
+            idx = list(cmap.values()).index(st.session_state.print_contract)
+        sel = st.selectbox("اختر العقد", list(cmap), index=idx)
+        t = one("SELECT * FROM contracts WHERE id=?", (cmap[sel],))
+        st.markdown(contract_html(t, "نسخة المركز"), unsafe_allow_html=True)
+        st.markdown("<p style='text-align:center'>- - - - - - - - - - - - -</p>",
+                    unsafe_allow_html=True)
+        st.markdown(contract_html(t, "نسخة العميل"), unsafe_allow_html=True)
+
+elif page == "archive":
+    st.title("أرشيف العقود")
+    if archived:
+        rows = []
+        for x in archived:
+            rows.append({
+                "رقم العقد": x["id"],
+                "العميل": x["customer"],
+                "اللوحة": x["plate"],
+                "المتبقي": x["remaining"],
+            })
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        elif page in ("warranty", "warranty_archive"):
+    if page == "warranty":
+        st.title("شهادات الضمان")
+        lst = contracts
     else:
-        cmap={f"عقد #{t['id']} - {t['customer']} - {t['plate']}":t["id"] for t in lst}
-        idx=list(cmap.values()).index(st.session_state.warranty_contract) if st.session_state.get("warranty_contract") in cmap.values() else 0
-        cid=cmap[st.selectbox("اختر العقد",list(cmap),index=idx)];t=one("SELECT * FROM contracts WHERE id=?",(cid,))
-        st.markdown(warranty_html(t),unsafe_allow_html=True);b=st.columns(4)
-        if b[0].button("🖨️ طباعة",use_container_width=True):st.info("Ctrl + P")
-        if b[1].button("💾 الحفظ لاحقا",use_container_width=True):exe("UPDATE contracts SET warranty_saved=1 WHERE id=?",(cid,));st.success("اتحفظت")
-        b[2].download_button("📄 تحميل PDF",f"<html dir='rtl'><meta charset='utf-8'><body>{warranty_html(t)}</body></html>".encode(),f"warranty_{cid}.html","text/html",use_container_width=True)
-        if b[3].button("📝 شروط جديدة",use_container_width=True):st.session_state.edit_terms=cid
-        if st.session_state.get("edit_terms")==cid:
-            nt=st.text_area("الشروط",value=t["warranty_terms"] or WARRANTY_TERMS,height=300)
-            if st.button("💾 حفظ الشروط"):exe("UPDATE contracts SET warranty_terms=? WHERE id=?",(nt,cid));st.rerun()
-elif page=="receipt":
-    st.title("🧾 سند قبض")
+        st.title("أرشيف شهادات الضمان")
+        lst = archived
+    if not lst:
+        st.warning("لا توجد عقود")
+    elif page == "warranty_archive":
+        for t in lst:
+            start, end = warranty_dates(t)
+            txt = "<div class='card'><b>" + str(t["customer"]) + "</b>"
+            txt += " | عقد " + str(t["id"]) + " | " + str(t["plate"])
+            txt += "<br>" + start + " إلى " + end + "</div>"
+            st.markdown(txt, unsafe_allow_html=True)
+            b = st.columns(3)
+            if b[0].button("طباعة", key="wp" + str(t["id"]), use_container_width=True):
+                st.session_state.show_w = t["id"]
+            if b[1].button("تعديل تاريخ الضمان", key="we" + str(t["id"]),
+                           use_container_width=True):
+                st.session_state.edit_w = t["id"]
+            html_file = "<html dir='rtl'><meta charset='utf-8'><body>"
+            html_file += warranty_html(t) + "</body></html>"
+            b[2].download_button(
+                "PDF", html_file.encode(),
+                "warranty_" + str(t["id"]) + ".html", "text/html",
+                key="wf" + str(t["id"]), use_container_width=True,
+            )
+            if st.session_state.get("edit_w") == t["id"]:
+                ns = st.date_input(
+                    "بداية الضمان",
+                    value=datetime.strptime(start, "%Y-%m-%d").date(),
+                    key="ns" + str(t["id"]),
+                )
+                ne = st.date_input(
+                    "نهاية الضمان",
+                    value=datetime.strptime(end, "%Y-%m-%d").date(),
+                    key="ne" + str(t["id"]),
+                )
+                if st.button("حفظ", key="ws" + str(t["id"])):
+                    exe(
+                        "UPDATE contracts SET warranty_start=?, warranty_end=?, "
+                        "warranty_days=? WHERE id=?",
+                        (str(ns), str(ne), (ne - ns).days, t["id"]),
+                    )
+                    st.rerun()
+            if st.session_state.get("show_w") == t["id"]:
+                st.markdown(warranty_html(t), unsafe_allow_html=True)
+    else:
+        cmap = {}
+        for t in lst:
+            label = "عقد " + str(t["id"]) + " - " + str(t["customer"])
+            label += " - " + str(t["plate"])
+            cmap[label] = t["id"]
+        idx = 0
+        if st.session_state.get("warranty_contract") in cmap.values():
+            idx = list(cmap.values()).index(st.session_state.warranty_contract)
+        sel = st.selectbox("اختر العقد", list(cmap), index=idx)
+        cid = cmap[sel]
+        t = one("SELECT * FROM contracts WHERE id=?", (cid,))
+        st.markdown(warranty_html(t), unsafe_allow_html=True)
+        b = st.columns(4)
+        if b[0].button("طباعة", use_container_width=True):
+            st.info("Ctrl + P")
+        if b[1].button("الحفظ لاحقا", use_container_width=True):
+            exe("UPDATE contracts SET warranty_saved=1 WHERE id=?", (cid,))
+            st.success("اتحفظت")
+        html_file = "<html dir='rtl'><meta charset='utf-8'><body>"
+        html_file += warranty_html(t) + "</body></html>"
+        b[2].download_button(
+            "تحميل PDF", html_file.encode(),
+            "warranty_" + str(cid) + ".html", "text/html",
+            use_container_width=True,
+        )
+        if b[3].button("شروط جديدة", use_container_width=True):
+            st.session_state.edit_terms = cid
+        if st.session_state.get("edit_terms") == cid:
+            new_terms = st.text_area(
+                "الشروط",
+                value=t["warranty_terms"] or WARRANTY_TERMS,
+                height=300,
+            )
+            if st.button("حفظ الشروط"):
+                exe("UPDATE contracts SET warranty_terms=? WHERE id=?",
+                    (new_terms, cid))
+                st.rerun()
+
+elif page == "receipt":
+    st.title("سند قبض")
     if contracts:
-        cmap={f"{t['customer']} | عقد #{t['id']} | سيارة {t['plate']} | {t['brand']} {t['model']}":t["id"] for t in contracts}
-        idx=list(cmap.values()).index(st.session_state.receipt_contract) if st.session_state.get("receipt_contract") in cmap.values() else 0
-        cid=cmap[st.selectbox("اسم العميل",list(cmap),index=idx)];t=one("SELECT * FROM contracts WHERE id=?",(cid,))
+        cmap = {}
+        for t in contracts:
+            label = str(t["customer"]) + " | عقد " + str(t["id"])
+            label += " | سيارة " + str(t["plate"])
+            label += " | " + str(t["brand"]) + " " + str(t["model"])
+            cmap[label] = t["id"]
+        idx = 0
+        if st.session_state.get("receipt_contract") in cmap.values():
+            idx = list(cmap.values()).index(st.session_state.receipt_contract)
+        sel = st.selectbox("اسم العميل", list(cmap), index=idx)
+        cid = cmap[sel]
+        t = one("SELECT * FROM contracts WHERE id=?", (cid,))
         with st.form("rec"):
-            c1,c2=st.columns(2);amount=c1.number_input("المبلغ",min_value=0.0,step=100.0,value=float(t["remaining"] or 0))
-            method=c2.selectbox("طريقة السداد",PAYMENT_METHODS);rdate=c1.date_input("التاريخ",value=date.today())
-            fw=c2.text_input("مقابل",value=f"صيانة {t['brand']} {t['model']} - {t['plate']}");notes=st.text_input("ملاحظة",value="شكرا")
-            if st.form_submit_button("💾 حفظ السند",use_container_width=True):
-                exe("INSERT INTO receipts(contract_id,customer,amount,date,method,for_what,notes) VALUES(?,?,?,?,?,?,?)",(cid,t["customer"],amount,str(rdate),method,fw,notes))
-                exe("UPDATE contracts SET paid=?,remaining=?,payment_method=? WHERE id=?",((t["paid"] or 0)+amount,(t["agreement"] or 0)-((t["paid"] or 0)+amount),method,cid));st.rerun()
+            c1, c2 = st.columns(2)
+            amount = c1.number_input(
+                "المبلغ", min_value=0.0, step=100.0,
+                value=float(t["remaining"] or 0),
+            )
+            method = c2.selectbox("طريقة السداد", PAYMENT_METHODS)
+            rdate = c1.date_input("التاريخ", value=date.today())
+            for_what = c2.text_input(
+                "مقابل",
+                value="صيانة " + str(t["brand"]) + " " + str(t["model"]),
+            )
+            notes = st.text_input("ملاحظة", value="شكرا")
+            if st.form_submit_button("حفظ السند", use_container_width=True):
+                exe(
+                    "INSERT INTO receipts (contract_id, customer, amount, "
+                    "date, method, for_what, notes) VALUES (?,?,?,?,?,?,?)",
+                    (cid, t["customer"], amount, str(rdate),
+                     method, for_what, notes),
+                )
+                new_paid = (t["paid"] or 0) + amount
+                new_rem = (t["agreement"] or 0) - new_paid
+                exe(
+                    "UPDATE contracts SET paid=?, remaining=?, "
+                    "payment_method=? WHERE id=?",
+                    (new_paid, new_rem, method, cid),
+                )
+                st.rerun()
         for r in receipts_all:
-            st.markdown(receipt_html(r),unsafe_allow_html=True)
-            if st.button(f"🗑️ حذف سند #{r['id']}",key=f"dr{r['id']}"):exe("DELETE FROM receipts WHERE id=?",(r["id"],));st.rerun()
-elif page=="parts":
-    st.title("🔩 قطع الغيار")
+            st.markdown(receipt_html(r), unsafe_allow_html=True)
+            if st.button("حذف سند " + str(r["id"]), key="dr" + str(r["id"])):
+                exe("DELETE FROM receipts WHERE id=?", (r["id"],))
+                st.rerun()
+
+elif page == "parts":
+    st.title("قطع الغيار")
     if contracts:
-        cmap={f"عقد #{t['id']} - {t['customer']}":t["id"] for t in contracts};cid=cmap[st.selectbox("العقد",list(cmap))]
+        cmap = {}
+        for t in contracts:
+            cmap["عقد " + str(t["id"]) + " - " + str(t["customer"])] = t["id"]
+        cid = cmap[st.selectbox("العقد", list(cmap))]
         with st.form("part"):
-            c1,c2,c3=st.columns(3);pname=c1.text_input("القطعة *");supplier=c2.text_input("المورد");price=c3.number_input("القيمة",min_value=0.0);pdate=c1.date_input("التاريخ",value=date.today())
-            if st.form_submit_button("➕ إضافة") and pname:exe("INSERT INTO parts(contract_id,part_name,supplier,price,date) VALUES(?,?,?,?,?)",(cid,pname,supplier,price,str(pdate)));st.rerun()
-        rows=q("SELECT * FROM parts WHERE contract_id=?",(cid,))
-        if rows:st.dataframe(pd.DataFrame([{"القطعة":p["part_name"],"المورد":p["supplier"],"القيمة":p["price"]} for p in rows]),use_container_width=True,hide_index=True)
-elif page=="employees":
-    st.title("👨‍🔧 كارت الموظف الجديد")
+            c1, c2, c3 = st.columns(3)
+            pname = c1.text_input("القطعة *")
+            supplier = c2.text_input("المورد")
+            price = c3.number_input("القيمة", min_value=0.0)
+            pdate = c1.date_input("التاريخ", value=date.today())
+            if st.form_submit_button("إضافة") and pname:
+                exe(
+                    "INSERT INTO parts (contract_id, part_name, supplier, "
+                    "price, date) VALUES (?,?,?,?,?)",
+                    (cid, pname, supplier, price, str(pdate)),
+                )
+                st.rerun()
+        rows = q("SELECT * FROM parts WHERE contract_id=?", (cid,))
+        if rows:
+            data = []
+            for p in rows:
+                data.append({
+                    "القطعة": p["part_name"],
+                    "المورد": p["supplier"],
+                    "القيمة": p["price"],
+                })
+            st.dataframe(pd.DataFrame(data), use_container_width=True,
+                         hide_index=True)
+
+elif page == "employees":
+    st.title("كارت الموظف الجديد")
     with st.form("emp"):
-        c1,c2=st.columns(2);name=c1.text_input("الاسم *");nat=c2.text_input("الجنسية");idn=c1.text_input("رقم الهوية")
-        salary=c2.number_input("الراتب الأساسي",min_value=0.0,step=100.0);housing=c1.number_input("بدل سكن",min_value=0.0,step=100.0)
-        transport=c2.number_input("بدل مواصلات",min_value=0.0,step=100.0);spon=c1.selectbox("على الكفالة",["نعم","لا"])
-        job=c2.selectbox("الوظيفة",["ميكانيكي","كهربائي","مساعد","مدير ورشة","محاسب","أخرى"]);phone=c1.text_input("الجوال");join=c2.date_input("الانضمام",value=date.today())
-        if st.form_submit_button("💾 حفظ",use_container_width=True) and name:
-            exe("INSERT INTO employees(name,nationality,id_number,salary,housing,transport,sponsorship,job,phone,join_date) VALUES(?,?,?,?,?,?,?,?,?,?)",(name,nat,idn,salary,housing,transport,spon,job,phone,str(join)));st.rerun()
+        c1, c2 = st.columns(2)
+        name = c1.text_input("الاسم *")
+        nationality = c2.text_input("الجنسية")
+        id_number = c1.text_input("رقم الهوية")
+        salary = c2.number_input("الراتب الأساسي", min_value=0.0, step=100.0)
+        housing = c1.number_input("بدل سكن", min_value=0.0, step=100.0)
+        transport = c2.number_input("بدل مواصلات", min_value=0.0, step=100.0)
+        sponsorship = c1.selectbox("على الكفالة", ["نعم", "لا"])
+        job = c2.selectbox(
+            "الوظيفة",
+            ["ميكانيكي", "كهربائي", "مساعد", "مدير ورشة", "محاسب", "أخرى"],
+        )
+        phone = c1.text_input("الجوال")
+        join_date = c2.date_input("الانضمام", value=date.today())
+        if st.form_submit_button("حفظ", use_container_width=True) and name:
+            exe(
+                "INSERT INTO employees (name, nationality, id_number, "
+                "salary, housing, transport, sponsorship, job, phone, "
+                "join_date) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (name, nationality, id_number, salary, housing, transport,
+                 sponsorship, job, phone, str(join_date)),
+            )
+            st.rerun()
     for e in emps:
-        st.markdown(f"<div class='card-blue'><b>{e['name']}</b> | {e['nationality']} | {e['id_number']} | على الكفالة: {e['sponsorship']}<br>أساسي: {e['salary']:,.0f} | سكن: {e['housing'] or 0:,.0f} | مواصلات: {e['transport'] or 0:,.0f}</div>",unsafe_allow_html=True)
-        if st.button(f"🗑️ حذف {e['name']}",key=f"de{e['id']}"):exe("DELETE FROM employees WHERE id=?",(e["id"],));st.rerun()
-elif page in ("attendance","advances"):
-    st.title("🕒 حضور وانصراف");st.subheader(f"📅 تاريخ اليوم: {date.today()}")
+        txt = "<div class='card-blue'><b>" + str(e["name"]) + "</b>"
+        txt += " | " + str(e["nationality"] or "")
+        txt += " | " + str(e["id_number"] or "")
+        txt += " | على الكفالة: " + str(e["sponsorship"] or "") + "<br>"
+        txt += "أساسي: " + format(e["salary"] or 0, ",.0f")
+        txt += " | سكن: " + format(e["housing"] or 0, ",.0f")
+        txt += " | مواصلات: " + format(e["transport"] or 0, ",.0f") + "</div>"
+        st.markdown(txt, unsafe_allow_html=True)
+        if st.button("حذف " + str(e["name"]), key="de" + str(e["id"])):
+            exe("DELETE FROM employees WHERE id=?", (e["id"],))
+            st.rerun()
+
+elif page in ("attendance", "advances"):
+    st.title("حضور وانصراف")
+    st.subheader("تاريخ اليوم: " + str(date.today()))
     if emps:
         with st.form("att"):
-            choices={}
+            choices = {}
             for e in emps:
-                c1,c2=st.columns([2,3]);c1.markdown(f"**{e['name']}**");choices[e["id"]]=c2.radio("الحالة",["حضور","غياب","إضافي"],horizontal=True,key=f"a{e['id']}",label_visibility="collapsed")
-            if st.form_submit_button("💾 حفظ اليوم",use_container_width=True):
-                for eid,stt in choices.items():
-                    exe("DELETE FROM attendance WHERE emp_id=? AND date=?",(eid,str(date.today())));exe("INSERT INTO attendance(emp_id,date,status,overtime_days) VALUES(?,?,?,?)",(eid,str(date.today()),stt,1 if stt=="إضافي" else 0))
+                c1, c2 = st.columns([2, 3])
+                c1.markdown("**" + str(e["name"]) + "**")
+                choices[e["id"]] = c2.radio(
+                    "الحالة", ["حضور", "غياب", "إضافي"],
+                    horizontal=True, key="a" + str(e["id"]),
+                    label_visibility="collapsed",
+                )
+            if st.form_submit_button("حفظ اليوم", use_container_width=True):
+                for eid, status in choices.items():
+                    exe("DELETE FROM attendance WHERE emp_id=? AND date=?",
+                        (eid, str(date.today())))
+                    over = 1 if status == "إضافي" else 0
+                    exe(
+                        "INSERT INTO attendance (emp_id, date, status, "
+                        "overtime_days) VALUES (?,?,?,?)",
+                        (eid, str(date.today()), status, over),
+                    )
                 st.rerun()
-        st.title("💸 سلف الموظفين");emap={e["name"]:e["id"] for e in emps}
+        st.title("سلف الموظفين")
+        emap = {}
+        for e in emps:
+            emap[e["name"]] = e["id"]
         with st.form("adv"):
-            c1,c2=st.columns(2);sel=c1.selectbox("اسم الموظف",list(emap));adate=c2.date_input("التاريخ",value=date.today())
-            amount=c1.number_input("قيمة السلفة",min_value=0.0,step=50.0);notes=c2.text_input("ملاحظات")
-            if st.form_submit_button("💾 حفظ السلفة",use_container_width=True):exe("INSERT INTO advances(emp_id,date,amount,notes) VALUES(?,?,?,?)",(emap[sel],str(adate),amount,notes));st.rerun()
-        adv=q("SELECT a.*,e.name FROM advances a JOIN employees e ON e.id=a.emp_id ORDER BY a.date DESC")
-        if adv:st.dataframe(pd.DataFrame([{"الموظف":x["name"],"التاريخ":x["date"],"السلفة":x["amount"],"ملاحظات":x["notes"]} for x in adv]),use_container_width=True,hide_index=True)
-elif page=="payroll_settings":
-    st.title("⚙️ إعداد الرواتب")
-    av=st.number_input("قيمة يوم الغياب",value=setting("absence_value"));ov=st.number_input("قيمة يوم الإضافي",value=setting("overtime_value"))
-    if st.button("💾 حفظ",use_container_width=True):
-        exe("INSERT OR REPLACE INTO settings VALUES('absence_value',?)",(av,));exe("INSERT OR REPLACE INTO settings VALUES('overtime_value',?)",(ov,));st.success("تم الحفظ")
-elif page=="payroll":
-    st.title("💰 مسير الرواتب");months=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
-    c1,c2=st.columns(2);mi=c1.selectbox("الشهر",range(12),format_func=lambda x:months[x],index=date.today().month-1);year=c2.number_input("السنة",value=date.today().year,step=1)
-    month=f"{int(year)}-{mi+1:02d}";av=setting("absence_value");ov=setting("overtime_value");rows="";tot=[0]*11;data=[]
-    for i,e in enumerate(emps,1):
-        a=q("SELECT * FROM attendance WHERE emp_id=? AND substr(date,1,7)=?",(e["id"],month))
-        absent=len([x for x in a if x["status"]=="غياب"]);over=len([x for x in a if x["status"]=="إضافي"])
-        adv=sum(x["amount"] or 0 for x in q("SELECT * FROM advances WHERE emp_id=? AND substr(date,1,7)=?",(e["id"],month)))
-        basic=e["salary"] or 0;housing=e["housing"] or 0;transport=e["transport"] or 0;ovv=over*ov;avv=absent*av
-        gross=basic+housing+transport+ovv-avv;net=gross-adv;cash=st.session_state.get(f"cash{e['id']}_{month}",0);tr=st.session_state.get(f"tr{e['id']}_{month}",0)
-        vals=[basic,housing,transport,ovv,over,absent,avv,gross,adv,net,net-cash-tr];tot=[x+y for x,y in zip(tot,vals)]
-        rows+=f"<tr><td>{i}</td><td>{e['name']}</td><td>{e['nationality'] or ''}</td><td>{basic:,.0f}</td><td>{housing:,.0f}</td><td>{transport:,.0f}</td><td>{ovv:,.0f}</td><td>{over}</td><td>{absent}</td><td>{avv:,.0f}</td><td>{gross:,.0f}</td><td>{adv:,.0f}</td><td>{net:,.0f}</td><td>{cash:,.0f}</td><td>{tr:,.0f}</td><td>{cash+tr:,.0f}</td><td>{net-cash-tr:,.0f}</td><td></td></tr>"
-        data.append({"الموظف":e["name"],"صافي الراتب":net})
-    st.markdown(f"<div style='background:white;padding:10px;border:1px solid #999'>{logo_html()}<table class='payroll'><tr class='h1'><th colspan='18'>مسير الرواتب شهر {months[mi]} {int(year)}</th></tr><tr class='h2'><th colspan='3'>بيانات الموظف</th><th colspan='8'>تفاصيل الراتب</th><th>السلف</th><th>صافي الراتب</th><th colspan='3'>تفاصيل السداد</th><th>المتبقي</th><th>التوقيع</th></tr><tr class='h2'><th>م</th><th>اسم الموظف</th><th>الجنسية</th><th>الأساسي</th><th>بدل السكن</th><th>بدل المواصلات</th><th>قيمة الإضافي</th><th>أيام الإضافي</th><th>أيام الغياب</th><th>قيمة الغياب</th><th>الإجمالي</th><th>السلف</th><th>الصافي</th><th>كاش</th><th>حوالة</th><th>الإجمالي</th><th>المتبقي</th><th>التوقيع</th></tr>{rows}<tr class='tot'><td colspan='3'>الإجماليات</td><td>{tot[0]:,.0f}</td><td>{tot[1]:,.0f}</td><td>{tot[2]:,.0f}</td><td>{tot[3]:,.0f}</td><td>{tot[4]}</td><td>{tot[5]}</td><td>{tot[6]:,.0f}</td><td>{tot[7]:,.0f}</td><td>{tot[8]:,.0f}</td><td>{tot[9]:,.0f}</td><td colspan='3'></td><td>{tot[10]:,.0f}</td><td></td></tr></table></div>",unsafe_allow_html=True)
+            c1, c2 = st.columns(2)
+            sel = c1.selectbox("اسم الموظف", list(emap))
+            adate = c2.date_input("التاريخ", value=date.today())
+            amount = c1.number_input("قيمة السلفة", min_value=0.0, step=50.0)
+            notes = c2.text_input("ملاحظات")
+            if st.form_submit_button("حفظ السلفة", use_container_width=True):
+                exe(
+                    "INSERT INTO advances (emp_id, date, amount, notes) "
+                    "VALUES (?,?,?,?)",
+                    (emap[sel], str(adate), amount, notes),
+                )
+                st.rerun()
+        adv = q(
+            "SELECT a.*, e.name FROM advances a "
+            "JOIN employees e ON e.id = a.emp_id ORDER BY a.date DESC"
+        )
+        if adv:
+            data = []
+            for x in adv:
+                data.append({
+                    "الموظف": x["name"],
+                    "التاريخ": x["date"],
+                    "السلفة": x["amount"],
+                    "ملاحظات": x["notes"],
+                })
+            st.dataframe(pd.DataFrame(data), use_container_width=True,
+                         hide_index=True)
+
+elif page == "payroll_settings":
+    st.title("إعداد الرواتب")
+    absence = st.number_input("قيمة يوم الغياب", value=setting("absence_value"))
+    overtime = st.number_input("قيمة يوم الإضافي", value=setting("overtime_value"))
+    if st.button("حفظ", use_container_width=True):
+        exe("INSERT OR REPLACE INTO settings VALUES ('absence_value', ?)",
+            (absence,))
+        exe("INSERT OR REPLACE INTO settings VALUES ('overtime_value', ?)",
+            (overtime,))
+        st.success("تم الحفظ")
+
+elif page == "payroll":
+    st.title("مسير الرواتب")
+    months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+              "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+    c1, c2 = st.columns(2)
+    mi = c1.selectbox("الشهر", range(12),
+                      format_func=lambda x: months[x],
+                      index=date.today().month - 1)
+    year = c2.number_input("السنة", value=date.today().year, step=1)
+    month = str(int(year)) + "-" + format(mi + 1, "02d")
+    absence_value = setting("absence_value")
+    overtime_value = setting("overtime_value")
+    rows_html = ""
+    tot = [0] * 11
+    for i, e in enumerate(emps, 1):
+        att = q(
+            "SELECT * FROM attendance WHERE emp_id=? "
+            "AND substr(date,1,7)=?",
+            (e["id"], month),
+        )
+        absent = len([x for x in att if x["status"] == "غياب"])
+        over = len([x for x in att if x["status"] == "إضافي"])
+        adv_rows = q(
+            "SELECT * FROM advances WHERE emp_id=? "
+            "AND substr(date,1,7)=?",
+            (e["id"], month),
+        )
+        adv = sum(x["amount"] or 0 for x in adv_rows)
+        basic = e["salary"] or 0
+        housing = e["housing"] or 0
+        transport = e["transport"] or 0
+        over_val = over * overtime_value
+        absent_val = absent * absence_value
+        gross = basic + housing + transport + over_val - absent_val
+        net = gross - adv
+        cash = st.session_state.get("cash" + str(e["id"]) + "_" + month, 0)
+        transfer = st.session_state.get("tr" + str(e["id"]) + "_" + month, 0)
+        vals = [basic, housing, transport, over_val, over, absent,
+                absent_val, gross, adv, net, net - cash - transfer]
+        tot = [x + y for x, y in zip(tot, vals)]
+        rows_html += "<tr><td>" + str(i) + "</td>"
+        rows_html += "<td>" + str(e["name"]) + "</td>"
+        rows_html += "<td>" + str(e["nationality"] or "") + "</td>"
+        rows_html += "<td>" + format(basic, ",.0f") + "</td>"
+        rows_html += "<td>" + format(housing, ",.0f") + "</td>"
+        rows_html += "<td>" + format(transport, ",.0f") + "</td>"
+        rows_html += "<td>" + format(over_val, ",.0f") + "</td>"
+        rows_html += "<td>" + str(over) + "</td>"
+        rows_html += "<td>" + str(absent) + "</td>"
+        rows_html += "<td>" + format(absent_val, ",.0f") + "</td>"
+        rows_html += "<td>" + format(gross, ",.0f") + "</td>"
+        rows_html += "<td>" + format(adv, ",.0f") + "</td>"
+        rows_html += "<td>" + format(net, ",.0f") + "</td>"
+        rows_html += "<td>" + format(cash, ",.0f") + "</td>"
+        rows_html += "<td>" + format(transfer, ",.0f") + "</td>"
+        rows_html += "<td>" + format(cash + transfer, ",.0f") + "</td>"
+        rows_html += "<td>" + format(net - cash - transfer, ",.0f") + "</td>"
+        rows_html += "<td></td></tr>"
+    h = "<div style='background:white;padding:10px;border:1px solid #999'>"
+    h += logo_html()
+    h += "<table class='payroll'>"
+    h += "<tr class='h1'><th colspan='18'>مسير الرواتب شهر "
+    h += months[mi] + " " + str(int(year)) + "</th></tr>"
+    h += "<tr class='h2'><th colspan='3'>بيانات الموظف</th>"
+    h += "<th colspan='8'>تفاصيل الراتب</th><th>السلف</th>"
+    h += "<th>صافي الراتب</th><th colspan='3'>تفاصيل السداد</th>"
+    h += "<th>المتبقي</th><th>التوقيع</th></tr>"
+    h += "<tr class='h2'><th>م</th><th>اسم الموظف</th><th>الجنسية</th>"
+    h += "<th>الأساسي</th><th>بدل السكن</th><th>بدل المواصلات</th>"
+    h += "<th>قيمة الإضافي</th><th>أيام الإضافي</th><th>أيام الغياب</th>"
+    h += "<th>قيمة الغياب</th><th>الإجمالي</th><th>السلف</th>"
+    h += "<th>الصافي</th><th>كاش</th><th>حوالة</th><th>الإجمالي</th>"
+    h += "<th>المتبقي</th><th>التوقيع</th></tr>"
+    h += rows_html
+    h += "<tr class='tot'><td colspan='3'>الإجماليات</td>"
+    for v in tot[:10]:
+        h += "<td>" + format(v, ",.0f") + "</td>"
+    h += "<td colspan='3'></td>"
+    h += "<td>" + format(tot[10], ",.0f") + "</td><td></td></tr>"
+    h += "</table></div>"
+    st.markdown(h, unsafe_allow_html=True)
     for e in emps:
-        c1,c2,c3=st.columns(3);c1.markdown(f"**{e['name']}**");c2.number_input("كاش",min_value=0.0,key=f"cash{e['id']}_{month}");c3.number_input("حوالة بنكية",min_value=0.0,key=f"tr{e['id']}_{month}")
-elif page=="productivity":
-    st.title("📈 إنتاجية الفنيين")
+        c1, c2, c3 = st.columns(3)
+        c1.markdown("**" + str(e["name"]) + "**")
+        c2.number_input("كاش", min_value=0.0,
+                        key="cash" + str(e["id"]) + "_" + month)
+        c3.number_input("حوالة بنكية", min_value=0.0,
+                        key="tr" + str(e["id"]) + "_" + month)
+
+elif page == "productivity":
+    st.title("إنتاجية الفنيين")
     if emps:
-        emap={e["name"]:e["id"] for e in emps}
+        emap = {}
+        for e in emps:
+            emap[e["name"]] = e["id"]
         with st.form("prod"):
-            c1,c2=st.columns(2);sel=c1.selectbox("الفني",list(emap));work=c2.selectbox("نوع العمل",["تركيب مكائن","تركيب جيرات","توضيب مكائن","توضيب جيرات"])
-            count=c1.number_input("كم حبة",min_value=1,value=1);car=c2.text_input("السيارة");rd=c1.date_input("الاستلام",value=date.today());dd=c2.date_input("التسليم",value=date.today())
-            if st.form_submit_button("💾 حفظ"):exe("INSERT INTO productivity(emp_id,work_type,count,receive_date,delivery_date,car_info) VALUES(?,?,?,?,?,?)",(emap[sel],work,count,str(rd),str(dd),car));st.rerun()
-        prod=q("SELECT p.*,e.name FROM productivity p JOIN employees e ON e.id=p.emp_id ORDER BY p.id DESC")
-        if prod:st.dataframe(pd.DataFrame([{"الفني":x["name"],"العمل":x["work_type"],"العدد":x["count"],"السيارة":x["car_info"]} for x in prod]),use_container_width=True,hide_index=True)
+            c1, c2 = st.columns(2)
+            sel = c1.selectbox("الفني", list(emap))
+            work = c2.selectbox(
+                "نوع العمل",
+                ["تركيب مكائن", "تركيب جيرات",
+                 "توضيب مكائن", "توضيب جيرات"],
+            )
+            count = c1.number_input("كم حبة", min_value=1, value=1)
+            car = c2.text_input("السيارة")
+            rdate = c1.date_input("الاستلام", value=date.today())
+            ddate = c2.date_input("التسليم", value=date.today())
+            if st.form_submit_button("حفظ"):
+                exe(
+                    "INSERT INTO productivity (emp_id, work_type, count, "
+                    "receive_date, delivery_date, car_info) "
+                    "VALUES (?,?,?,?,?,?)",
+                    (emap[sel], work, count, str(rdate), str(ddate), car),
+                )
+                st.rerun()
+        prod = q(
+            "SELECT p.*, e.name FROM productivity p "
+            "JOIN employees e ON e.id = p.emp_id ORDER BY p.id DESC"
+        )
+        if prod:
+            data = []
+            for x in prod:
+                data.append({
+                    "الفني": x["name"],
+                    "العمل": x["work_type"],
+                    "العدد": x["count"],
+                    "السيارة": x["car_info"],
+                })
+            st.dataframe(pd.DataFrame(data), use_container_width=True,
+                         hide_index=True)
