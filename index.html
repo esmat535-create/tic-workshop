@@ -131,7 +131,7 @@ function save(){
   try{
    await fetch(SB_URL+"/rest/v1/tic_data?id=eq.1",{method:"PATCH",
    headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
-   body:JSON.stringify({data:db,[STRIPPED] Date().toISOString()})});
+  body:JSON.stringify({data:db})});
    document.getElementById("saved").textContent="اتحفظ على النت ✔ "+new Date().toLocaleTimeString("ar-EG");
   }catch(e){document.getElementById("saved").textContent="الحفظ فشل، راجع النت"}
  },600);
